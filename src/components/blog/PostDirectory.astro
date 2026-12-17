@@ -1,0 +1,70 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { groupPostsByYear, getUniqueTagsWithCount } from "@/data/post";
+import { collectionDateSort } from "@/utils/date";
+import LineIcon from "@/components/LineIcon.astro";
+interface Props {
+	posts: CollectionEntry<"post">[];
+	group: "tags" | "archive";
+}
+const { posts, group } = Astro.props;
+const sorted = posts.sort(collectionDateSort);
+const byTag = group === "tags";
+const groups: [string, CollectionEntry<"post">[]][] = byTag
+	? getUniqueTagsWithCount(sorted).map(([tag]) => [
+			tag,
+			sorted.filter((post) => post.data.tags.includes(tag)),
+		])
+	: Object.entries(groupPostsByYear(sorted)).reverse();
+---
+
+<ul class="post-directory">
+	{
+		groups.map(([label, entries]) => (
+			<li>
+				<a href={`/${group}/${label}/`}>
+					<h2>
+						{byTag ? "# " : ""}
+						{label}
+					</h2>
+					<span>
+						{entries.length} 篇 <LineIcon name="arrow" />
+					</span>
+				</a>
+				<p>
+					{entries.slice(0, 3).map((p) => (
+						<a href={`/posts/${p.id}/`}>{p.data.title}</a>
+					))}
+				</p>
+			</li>
+		))
+	}
+</ul>
+<style>
+	li {
+		padding: 1.5rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	li > a,
+	span {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		justify-content: space-between;
+	}
+	h2 {
+		font-size: 1.26rem;
+	}
+	span {
+		color: var(--color-accent);
+		font-size: 0.93rem;
+	}
+	p {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 1.2rem;
+		font-size: 0.94rem;
+		color: var(--muted);
+		margin-top: 0.5rem;
+	}
+</style>

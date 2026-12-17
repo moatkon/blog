@@ -1,38 +1,11 @@
 ---
-import X2PostPromo from "@/components/blog/X2PostPromo.astro";
-import { getAllPosts, getUniqueTagsWithCount } from "@/data/post";
+import { getAllPosts } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
-
-const allPosts = await getAllPosts();
-const allTags = getUniqueTagsWithCount(allPosts);
-
-const meta = {
-	description: "A list of all the topics I've written about in my posts",
-	title: "All Tags",
-};
+import PostDirectory from "@/components/blog/PostDirectory.astro";
+const posts = await getAllPosts();
 ---
 
-<PageLayout meta={meta}>
-	<section class="mb-10">
-		<X2PostPromo />
-	</section>
-	<h1 class="title mb-6">Tags</h1>
-	<ul class="space-y-4">
-		{
-			allTags.map(([tag, val]) => (
-				<li class="flex items-center gap-x-2">
-					<a
-						class="cactus-link inline-block"
-						href={`/tags/${tag}/`}
-						title={`View posts with the tag: ${tag}`}
-					>
-						&#35;{tag}
-					</a>
-					<span class="inline-block">
-						- {val} Post{val > 1 && "s"}
-					</span>
-				</li>
-			))
-		}
-	</ul>
+<PageLayout meta={{ title: "文章标签", description: "按标签浏览文章" }}>
+	<h1 class="title">文章标签</h1>
+	<PostDirectory group="tags" posts={posts} />
 </PageLayout>

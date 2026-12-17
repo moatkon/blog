@@ -1,20 +1,20 @@
 /* would like to ignore ./src/pages/og-image/[slug].png.ts */
 @import "tailwindcss";
+@import "./motion.css";
 /* config for tailwindcss-typography plugin */
 @config "../../tailwind.config.ts";
 
 /* use a selector-based strategy for dark mode */
 @variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* 基于 #00769B 主题色调整的色彩配置 */
 @theme {
-	--color-global-bg: oklch(98.48% 0 0);
-	--color-global-text: oklch(26.99% 0.0096 235.05);
-	--color-link: oklch(45% 0.12 205); /* 基于 #00769B 调整的链接色 */
-	--color-accent: oklch(45% 0.12 205); /* #00769B 对应的 OKLCH 值 */
-	--color-accent-2: oklch(20% 0.02 205); /* 基于主题色的深色强调 */
-	--color-quote: oklch(50% 0.1 205); /* 基于主题色调整的引用色 */
-
+	--color-global-bg: #fcfbf8;
+	--color-global-text: #29384b;
+	--color-accent: #2257a5;
+	--color-link: var(--color-accent);
+	--color-accent-2: #15253f;
+	--color-quote: #486080;
+	--font-display: Georgia, "Times New Roman", serif;
 	/* 统一缓动曲线，避免各组件各写一套 */
 	--ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
 	--ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
@@ -25,8 +25,16 @@
 		color-scheme: light dark;
 		accent-color: var(--color-accent);
 		scrollbar-gutter: stable;
-		font-family: "DM Sans Variable", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
-		font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+		--muted: #606e80;
+		--line: #dfe3e6;
+		--tint: #ebf0f7;
+		font-family:
+			-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei",
+			"Noto Sans SC", Arial, sans-serif;
+		font-feature-settings:
+			"kern" 1,
+			"liga" 1,
+			"calt" 1;
 		text-rendering: optimizeLegibility;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
@@ -37,12 +45,15 @@
 
 		&[data-theme="dark"] {
 			color-scheme: dark;
-			--color-global-bg: oklch(23.64% 0.0045 248);
-			--color-global-text: oklch(83.54% 0 264);
-			--color-link: oklch(65% 0.15 205); /* 深色模式下基于主题色的链接色 */
-			--color-accent: oklch(60% 0.15 205); /* 深色模式下的主题色 */
-			--color-accent-2: oklch(90% 0.02 205); /* 深色模式下的浅色强调 */
-			--color-quote: oklch(70% 0.12 205); /* 深色模式下的引用色 */
+			--color-global-bg: #121c2a;
+			--color-global-text: #d5dfea;
+			--color-accent: #94bffb;
+			--color-link: var(--color-accent);
+			--color-accent-2: #f0f4fc;
+			--color-quote: #b5ceed;
+			--muted: #a3b2c6;
+			--line: #303f53;
+			--tint: #21334b;
 		}
 	}
 
@@ -57,14 +68,38 @@
 		letter-spacing: 0.01em;
 	}
 
-	/* 针对中文字符的特殊优化 */
-	:lang(zh) {
-		font-weight: 400;
-		letter-spacing: 0.02em;
+	a,
+	button {
+		transition:
+			color 0.18s,
+			background-color 0.18s;
+	}
+	button {
+		cursor: pointer;
+	}
+	a:hover,
+	button:hover {
+		color: var(--color-accent);
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 4px;
+	}
+	#main:focus {
+		outline: none;
+	}
+	::selection {
+		background: var(--color-accent);
+		color: var(--color-global-bg);
 	}
 
 	/* 标题字体优化 */
-	h1, h2, h3, h4, h5, h6 {
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
 		font-weight: 600;
 		line-height: 1.4;
 		letter-spacing: -0.01em;
@@ -76,16 +111,13 @@
 		font-weight: 400;
 	}
 
-	@view-transition {
-		navigation: auto;
-	}
-
 	/* 全局 reduced-motion 兜底：所有动画/过渡立即完成 */
 	@media (prefers-reduced-motion: reduce) {
 		*,
 		*::before,
 		*::after {
 			animation-duration: 0.01ms !important;
+			animation-delay: 0ms !important;
 			animation-iteration-count: 1 !important;
 			transition-duration: 0.01ms !important;
 			transition-delay: 0ms !important;
@@ -127,58 +159,6 @@
 		@apply bg-global-text/5 rounded-md py-1;
 	}
 
-	/*
-	 * Motion Prompt #049 · MIT License (c) 2026 Shohei Ohtaki
-	 * https://showheyohtaki.github.io/motion-prompt/#049
-	 * 搜索弹窗：遮罩淡入 + 窗口缩放
-	 */
-	site-search dialog {
-		opacity: 0;
-		transition:
-			opacity 0.28s var(--ease-out-cubic),
-			transform 0.28s var(--ease-out-cubic),
-			display 0.28s allow-discrete,
-			overlay 0.28s allow-discrete;
-	}
-
-	site-search dialog[open] {
-		opacity: 1;
-	}
-
-	@media (min-width: 640px) {
-		site-search dialog {
-			transform: scale(0.9);
-		}
-
-		site-search dialog[open] {
-			transform: scale(1);
-		}
-
-		@starting-style {
-			site-search dialog[open] {
-				opacity: 0;
-				transform: scale(0.9);
-			}
-		}
-	}
-
-	site-search dialog::backdrop {
-		background-color: rgb(18 20 28 / 0%);
-		transition:
-			background-color 0.3s var(--ease-out-cubic),
-			display 0.3s allow-discrete,
-			overlay 0.3s allow-discrete;
-	}
-
-	site-search dialog[open]::backdrop {
-		background-color: rgb(18 20 28 / 42%);
-	}
-
-	@starting-style {
-		site-search dialog[open]::backdrop {
-			background-color: rgb(18 20 28 / 0%);
-		}
-	}
 }
 
 @utility prose {
@@ -187,8 +167,100 @@
 	--tw-prose-bullets: var(--color-global-text);
 	--tw-prose-code: var(--color-global-text);
 	--tw-prose-headings: var(--color-accent-2);
-	--tw-prose-hr: 0.5px dashed #666;
-	--tw-prose-links: var(--color-global-text);
+	--tw-prose-hr: var(--line);
+	--tw-prose-links: var(--color-link);
 	--tw-prose-quotes: var(--color-global-text);
 	--tw-prose-th-borders: #666;
+}
+
+.shell {
+	width: min(68rem, 90%);
+	margin-inline: auto;
+}
+main.shell {
+	padding-block: 3rem 5rem;
+}
+main.shell:has(.intro) {
+	padding-top: 0;
+}
+main.shell:not(:has(.columns, .stats-page)) {
+	max-width: 46rem;
+}
+.columns {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 30%;
+	align-items: start;
+	column-gap: 5%;
+}
+.sidebar {
+	border-left: 1px solid var(--line);
+	padding-left: 13%;
+	display: grid;
+	gap: 2.4rem;
+}
+.section-title {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	color: var(--color-accent-2);
+	font-weight: 650;
+	font-size: 1.35rem;
+}
+.section-title svg {
+	color: var(--color-accent);
+	width: 1.1em;
+	height: 1.1em;
+}
+.sidebar .section-title {
+	font-size: 1.12rem;
+	margin-bottom: 1rem;
+}
+.more {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.9rem;
+	color: var(--color-accent);
+}
+.more:hover {
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65rem;
+}
+.chips a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.32rem 0.78rem;
+	border-radius: 0.45rem;
+	background: var(--tint);
+	color: var(--color-accent);
+	font-size: 0.9rem;
+}
+.chips a:hover {
+	background: var(--color-accent);
+	color: var(--color-global-bg);
+}
+@media (max-width: 840px) {
+	.columns {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 3rem;
+	}
+	.sidebar {
+		padding: 2rem 0 0;
+		border-left: 0;
+		border-top: 1px solid var(--line);
+	}
+}
+@media (max-width: 640px) {
+	main.shell {
+		padding-block: 2rem 3rem;
+	}
+	.section-title {
+		font-size: 1.2rem;
+	}
 }

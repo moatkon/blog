@@ -3,7 +3,7 @@ import { type CollectionEntry, render } from "astro:content";
 
 import Masthead from "@/components/blog/Masthead.astro";
 import TOC from "@/components/blog/TOC.astro";
-import X2PostPromo from "@/components/blog/X2PostPromo.astro";
+import ReadingTools from "@/components/blog/ReadingTools.astro";
 import PostNavigation from "@/components/blog/PostNavigation.astro";
 import WebMentions from "@/components/blog/webmentions/index.astro";
 import Giscus from "@/components/blog/Giscus.astro";
@@ -22,8 +22,7 @@ const { ogImage, title, description, updatedDate, publishDate } = post.data;
 const socialImage = ogImage ?? `/og-image/${post.id}.png`;
 const publishedDate = publishDate.toISOString();
 const modifiedDate = updatedDate?.toISOString();
-const metaDescription =
-	description?.trim() || `${title} — ${siteConfig.description}`;
+const metaDescription = description?.trim() || `${title} — ${siteConfig.description}`;
 const { headings, remarkPluginFrontmatter } = await render(post);
 const readingTime: string = remarkPluginFrontmatter.readingTime;
 
@@ -42,41 +41,25 @@ const { prevPost, nextPost } = getAdjacentPosts(post, allPosts);
 	}}
 >
 	<ReadingProgress />
-	<article class="grow break-words" data-pagefind-body>
-		<div id="blog-hero" class="mb-12">
+	<ReadingTools />
+	<article class="break-words" data-pagefind-body>
+		<header id="blog-hero">
 			<Masthead content={post} readingTime={readingTime} />
+		</header>
+		<aside data-pagefind-ignore><TOC headings={headings} /></aside>
+		<div class="prose reader">
+			<slot />
+			<WebMentions />
 		</div>
-		{
-			!!headings.length ? (
-				<div class="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
-					<div class="flex flex-col gap-6 lg:sticky lg:top-12 lg:order-2 lg:-me-32 lg:basis-64">
-						<X2PostPromo variant="vertical" />
-						<TOC headings={headings} />
-					</div>
-					<div class="prose prose-sm prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-gray-600 prose-headings:hover:before:text-accent sm:prose-headings:before:content-['#'] sm:prose-th:before:content-none">
-						<slot />
-						<WebMentions />
-					</div>
-				</div>
-			) : (
-				<div class="prose prose-sm prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-gray-600 prose-headings:hover:before:text-accent sm:prose-headings:before:content-['#'] sm:prose-th:before:content-none max-w-none">
-					<slot />
-					<WebMentions />
-				</div>
-			)
-		}
 	</article>
 	<PostNavigation prevPost={prevPost} nextPost={nextPost} />
-	<div class="mt-12">
-		<X2PostPromo variant="banner" />
-	</div>
 	<Giscus {...giscusConfig} />
 	<button
 		class="hover:border-link fixed end-4 bottom-8 z-90 flex h-10 w-10 translate-y-28 cursor-pointer items-center justify-center rounded-full border-2 border-transparent bg-zinc-200 text-3xl opacity-0 transition-all transition-discrete duration-300 data-[show=true]:translate-y-0 data-[show=true]:opacity-100 sm:end-8 sm:h-12 sm:w-12 dark:bg-zinc-700"
 		data-show="false"
 		id="to-top-btn"
 	>
-		<span class="sr-only">Back to top</span>
+		<span class="sr-only">返回顶部</span>
 		<svg
 			aria-hidden="true"
 			class="h-6 w-6"
@@ -87,31 +70,85 @@ const { prevPost, nextPost } = getAdjacentPosts(post, allPosts);
 			viewBox="0 0 24 24"
 			xmlns="http://www.w3.org/2000/svg"
 		>
-			<path
-				d="M4.5 15.75l7.5-7.5 7.5 7.5"
-				stroke-linecap="round"
-				stroke-linejoin="round"></path>
+			<path d="M4.5 15.75l7.5-7.5 7.5 7.5" stroke-linecap="round" stroke-linejoin="round"></path>
 		</svg>
 	</button>
 </BaseLayout>
 
 <script>
-	const scrollBtn = document.getElementById(
-		"to-top-btn",
-	) as HTMLButtonElement;
+	const scrollBtn = document.getElementById("to-top-btn") as HTMLButtonElement;
 	const targetHeader = document.getElementById("blog-hero") as HTMLDivElement;
 
 	function callback(entries: IntersectionObserverEntry[]) {
 		entries.forEach((entry) => {
 			// only show the scroll to top button when the heading is out of view
+			scrollBtn.inert = entry.isIntersecting;
 			scrollBtn.dataset.show = (!entry.isIntersecting).toString();
 		});
 	}
 
 	scrollBtn.addEventListener("click", () => {
-		document.documentElement.scrollTo({ behavior: "smooth", top: 0 });
+		document.documentElement.scrollTo({ top: 0 });
 	});
 
 	const observer = new IntersectionObserver(callback);
 	observer.observe(targetHeader);
 </script>
+
+<style>
+	#blog-hero {
+		padding-bottom: 1.65rem;
+		margin-bottom: 1.9rem;
+		border-bottom: 1px solid var(--line);
+	}
+	.reader {
+		max-width: none;
+		font-size: var(--reader-size, 1.0625rem);
+		line-height: 1.95;
+		overflow-wrap: anywhere;
+	}
+	.reader :global(:is(p, li)) {
+		line-height: 1.95;
+	}
+	.reader :global(:is(h1, h2, h3, h4)) {
+		scroll-margin-top: 2.5rem;
+		text-wrap: pretty;
+	}
+	.reader :global(:is(h1, h2, h3, h4) > a) {
+		color: inherit;
+		text-decoration: none;
+	}
+	.reader :global(:is(h1, h2, h3, h4) > a:hover) {
+		color: var(--color-accent);
+	}
+	.reader :global(img) {
+		border-radius: 0.5rem;
+		height: auto;
+		margin-inline: auto;
+	}
+	.reader :global(iframe) {
+		max-width: 100%;
+	}
+	.reader :global(table) {
+		display: block;
+		overflow: auto;
+	}
+	.reader :global(blockquote) {
+		padding: 0.1em 1em;
+		border-left: 3px solid var(--color-accent);
+	}
+	@media (min-width: 1150px) {
+		:global(main.shell:has(.toc)) {
+			position: relative;
+			left: -3rem;
+		}
+		article {
+			position: relative;
+		}
+		aside {
+			position: absolute;
+			inset: 0 auto 0 100%;
+			width: 0;
+		}
+	}
+</style>

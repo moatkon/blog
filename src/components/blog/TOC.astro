@@ -2,28 +2,99 @@
 import { generateToc } from "@/utils/generateToc";
 import type { MarkdownHeading } from "astro";
 import TOCHeading from "./TOCHeading.astro";
-
 interface Props {
 	headings: MarkdownHeading[];
 }
-
-const { headings } = Astro.props;
-
-const toc = generateToc(headings);
+const toc = generateToc(Astro.props.headings);
 ---
 
-<details class="toc">
-	<summary class="title hover:marker:text-accent cursor-pointer text-lg">目录</summary>
-	<nav class="ms-4">
-		<ol class="mt-4">
-			{toc.map((heading) => <TOCHeading heading={heading} />)}
-		</ol>
-	</nav>
-</details>
-
-<script is:inline>
-	// Keep the TOC expanded on desktop, collapsed on mobile so it does not push
-	// article content below a long list of headings.
-	const toc = document.querySelector("details.toc");
-	if (toc) toc.open = window.matchMedia("(min-width: 1024px)").matches;
+{
+	toc.length > 0 && (
+		<details class="toc">
+			<summary>文章目录</summary>
+			<nav aria-label="文章目录">
+				<ol>
+					{toc.map((heading) => (
+						<TOCHeading heading={heading} />
+					))}
+				</ol>
+			</nav>
+		</details>
+	)
+}
+<style>
+	.toc {
+		margin-bottom: 1.75rem;
+		background: var(--tint);
+		padding: 0.8rem 1rem;
+		border-radius: 0.5rem;
+	}
+	summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+	nav {
+		font-size: 0.9rem;
+		color: var(--muted);
+		max-height: 45vh;
+		overflow: auto;
+		margin-top: 0.6rem;
+	}
+	nav :global(a) {
+		display: block;
+		padding: 0.38rem 0.2rem;
+		line-height: 1.5;
+	}
+	nav :global(a[aria-current]) {
+		color: var(--color-accent);
+		font-weight: 600;
+	}
+	@media (min-width: 1150px) {
+		.toc {
+			position: sticky;
+			top: 2rem;
+			width: clamp(10rem, 15vw, 13rem);
+			margin-left: 2.5rem;
+			padding: 0 0 0 1.1rem;
+			background: none;
+			border-radius: 0;
+			border-left: 1px solid var(--line);
+		}
+		nav {
+			max-height: calc(100vh - 8rem);
+		}
+	}
+</style>
+<script>
+	const toc = document.querySelector<HTMLDetailsElement>("details.toc");
+	if (toc) {
+		const wide = matchMedia("(min-width:1150px)");
+		const sync = () => {
+			toc.open = wide.matches;
+		};
+		sync();
+		wide.addEventListener("change", sync);
+		const items = Array.from(toc.querySelectorAll("a"), (link) => ({
+			link,
+			target: document.getElementById(link.getAttribute("href")!.slice(1)),
+		})).reverse();
+		let active: HTMLAnchorElement | undefined;
+		const update = () => {
+			const current = items.find(
+				({ target }) => target && target.getBoundingClientRect().top < innerHeight * 0.3,
+			)?.link;
+			if (current === active) return;
+			active?.removeAttribute("aria-current");
+			active = current;
+			active?.setAttribute("aria-current", "location");
+			const nav = toc.querySelector("nav");
+			if (active && nav && wide.matches && toc.open) {
+				const offset = active.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+				if (offset < 0 || offset + active.offsetHeight > nav.clientHeight)
+					nav.scrollTop += offset - nav.clientHeight / 2;
+			}
+		};
+		window.addEventListener("scroll", update, { passive: true });
+		update();
+	}
 </script>

@@ -1,190 +1,126 @@
 ---
 import Search from "@/components/Search.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
-import { menuLinks } from "@/site.config";
-import { siteConfig } from "../../site.config";
+import { menuLinks, siteConfig } from "@/site.config";
+const path = Astro.url.pathname.replace(/\/?$/, "/");
 ---
 
-<header
-	class="group relative mb-10 flex items-center sm:ps-18"
-	id="main-header"
->
-	<div class="flex min-w-0 sm:flex-col">
-		<a
-			aria-current={Astro.url.pathname === "/" ? "page" : false}
-			class="inline-flex min-w-0 items-center sm:relative sm:inline-block"
-			href="/"
-		>
-			<img
-				src="/moatkon-icon.png"
-				alt=""
-				class="me-3 h-12 w-12 shrink-0 sm:absolute sm:-start-18 sm:me-0 sm:h-15 sm:w-15"
-				width="800"
-				height="800"
-			/>
-			<span class="truncate text-lg font-bold sm:text-2xl"
-				>{siteConfig.title}</span
-			>
+<header id="main-header">
+	<div class="shell">
+		<a class="brand" href="/">
+			<span aria-hidden="true"></span>{siteConfig.title}
 		</a>
-		<nav
-			aria-label="Main menu"
-			class="bg-global-bg text-accent border-zinc-200 dark:border-zinc-700 absolute -inset-x-4 top-15 hidden flex-col items-end gap-y-4 rounded-md border py-4 shadow-lg group-[.menu-open]:z-50 group-[.menu-open]:flex sm:static sm:z-auto sm:-ms-4 sm:mt-1 sm:flex sm:flex-row sm:items-center sm:divide-x sm:divide-accent sm:rounded-none sm:border-0 sm:bg-transparent sm:py-0 sm:shadow-none"
-			id="navigation-menu"
-		>
+		<nav aria-label="主菜单" id="navigation-menu">
 			{
 				menuLinks.map((link) => (
 					<a
-						aria-current={
-							Astro.url.pathname === link.path ? "page" : false
-						}
-						class="px-4 py-4 underline-offset-2 hover:underline sm:py-0"
 						href={link.path}
+						aria-current={
+							path === link.path
+								? "page"
+								: link.path !== "/" && path.startsWith(link.path)
+									? "location"
+									: undefined
+						}
 					>
 						{link.title}
 					</a>
 				))
 			}
-			<a
-				class="mx-4 mt-1 inline-flex items-center gap-1.5 rounded-full bg-[oklch(45%_0.12_205)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[oklch(40%_0.11_205)] sm:hidden"
-				href="https://x2post.com"
-				rel="noopener noreferrer"
-				target="_blank"
-			>
-				X2Post 创造者社区
-				<span aria-hidden="true">↗</span>
-			</a>
 		</nav>
+		<Search />
+		<ThemeToggle />
 	</div>
-	<Search />
-	<a
-		class="ms-3 hidden items-center gap-1.5 rounded-full bg-[oklch(45%_0.12_205)] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[oklch(40%_0.11_205)] sm:inline-flex"
-		href="https://x2post.com"
-		rel="noopener noreferrer"
-		target="_blank"
-		aria-label="X2Post 创造者社区"
-	>
-		<img
-			src="/x2post.svg"
-			alt=""
-			class="h-4 w-4 rounded"
-			width="16"
-			height="16"
-		/>
-		创造者社区
-		<span aria-hidden="true">↗</span>
-	</a>
-	<ThemeToggle />
-	<mobile-button>
-		<button
-			aria-controls="navigation-menu"
-			aria-expanded="false"
-			class="group relative ms-4 h-7 w-7 sm:invisible sm:hidden"
-			id="toggle-navigation-menu"
-			type="button"
-		>
-			<span class="sr-only">打开主菜单</span>
-			<svg
-				aria-hidden="true"
-				class="absolute start-1/2 top-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2 transition-all group-aria-expanded:scale-0 group-aria-expanded:opacity-0"
-				fill="none"
-				focusable="false"
-				id="line-svg"
-				stroke="currentColor"
-				stroke-width="1.5"
-				viewBox="0 0 24 24"
-				xmlns="http://www.w3.org/2000/svg"
-			>
-				<path
-					d="M3.75 9h16.5m-16.5 6.75h16.5"
-					stroke-linecap="round"
-					stroke-linejoin="round"></path>
-			</svg>
-			<svg
-				aria-hidden="true"
-				class="text-accent absolute start-1/2 top-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2 scale-0 opacity-0 transition-all group-aria-expanded:scale-100 group-aria-expanded:opacity-100"
-				fill="none"
-				focusable="false"
-				id="cross-svg"
-				stroke="currentColor"
-				stroke-width="1.5"
-				viewBox="0 0 24 24"
-				xmlns="http://www.w3.org/2000/svg"
-			>
-				<path
-					d="M6 18L18 6M6 6l12 12"
-					stroke-linecap="round"
-					stroke-linejoin="round"></path>
-			</svg>
-		</button>
-	</mobile-button>
 </header>
-
 <style>
-	/* 移动端菜单：淡入 + 轻微下移，替代原来的 display 硬切 */
-	@media (max-width: 639.98px) {
-		#navigation-menu {
-			display: flex;
-			opacity: 0;
-			visibility: hidden;
-			translate: 0 -6px;
-			transition:
-				opacity 0.2s var(--ease-out-cubic),
-				translate 0.2s var(--ease-out-cubic),
-				visibility 0.2s;
+	header {
+		border-bottom: 1px solid var(--line);
+		color: var(--color-accent-2);
+	}
+	.shell,
+	.brand,
+	nav {
+		display: flex;
+		align-items: center;
+	}
+	.shell {
+		min-height: 5rem;
+		gap: 0.8rem;
+	}
+	.brand {
+		margin-right: auto;
+		gap: 0.65rem;
+		white-space: nowrap;
+		font: bold 1.48rem var(--font-display);
+		letter-spacing: -0.04em;
+	}
+	.brand span {
+		width: 2rem;
+		height: 2rem;
+		background: var(--color-accent);
+		mask: url(/moatkon-icon.png) center / contain no-repeat;
+	}
+	nav {
+		gap: clamp(1.25rem, 2.7vw, 2.4rem);
+		margin-right: 1.75rem;
+	}
+	nav a {
+		position: relative;
+		padding-block: 0.7rem;
+		font-size: 0.97rem;
+		font-weight: 500;
+	}
+	nav [aria-current] {
+		color: var(--color-accent);
+		font-weight: 650;
+	}
+	nav a::after {
+		content: "";
+		position: absolute;
+		inset: auto 12% 0;
+		height: 2px;
+		border-radius: 4px;
+		background: var(--color-accent);
+		transform: scaleX(0);
+		transition: transform 260ms var(--ease-out-cubic);
+	}
+	nav a:is([aria-current], :focus-visible)::after {
+		transform: scaleX(1);
+	}
+	@media (hover: hover) {
+		nav a:hover::after {
+			transform: scaleX(1);
 		}
-
-		.menu-open #navigation-menu {
-			opacity: 1;
-			visibility: visible;
-			translate: 0 0;
+	}
+	@media (max-width: 800px) {
+		.shell {
+			flex-wrap: wrap;
+			gap: 0 0.15rem;
+			padding-top: 0.75rem;
+		}
+		.brand {
+			font-size: 1.3rem;
+		}
+		.brand span {
+			width: 1.75rem;
+			height: 1.75rem;
+		}
+		nav {
+			order: 1;
+			width: 100%;
+			margin: 0.25rem 0 0;
+			justify-content: space-between;
+			gap: 0;
+		}
+		nav a {
+			font-size: 0.93rem;
+			padding: 0.6rem 0.25rem;
+		}
+	}
+	@media (max-width: 350px) {
+		.brand {
+			font-size: 1.1rem;
+			gap: 0.4rem;
 		}
 	}
 </style>
-
-<script>
-	class MobileNavBtn extends HTMLElement {
-		#menuOpen = false;
-
-		connectedCallback() {
-			const headerEl = document.getElementById("main-header");
-			const mobileButtonEl =
-				this.querySelector<HTMLButtonElement>("button");
-			if (!headerEl || !mobileButtonEl) return;
-
-			const setOpen = (open: boolean) => {
-				this.#menuOpen = open;
-				headerEl.classList.toggle("menu-open", open);
-				mobileButtonEl.setAttribute("aria-expanded", String(open));
-			};
-
-			mobileButtonEl.addEventListener("click", () => {
-				setOpen(!this.#menuOpen);
-			});
-
-			document.addEventListener("keydown", (event) => {
-				if (event.key === "Escape" && this.#menuOpen) {
-					setOpen(false);
-					mobileButtonEl.focus();
-				}
-			});
-
-			document.addEventListener("click", (event) => {
-				if (
-					this.#menuOpen &&
-					event.target instanceof Node &&
-					!headerEl.contains(event.target)
-				) {
-					setOpen(false);
-				}
-			});
-
-			window
-				.matchMedia("(min-width: 640px)")
-				.addEventListener("change", ({ matches }) => {
-					if (matches && this.#menuOpen) setOpen(false);
-				});
-		}
-	}
-
-	customElements.define("mobile-button", MobileNavBtn);
-</script>

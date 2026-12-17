@@ -1,18 +1,14 @@
 ---
 import StatsPanel from "@/components/stats/StatsPanel.astro";
 import PageLayout from "@/layouts/Base.astro";
-import X2PostPromo from "@/components/blog/X2PostPromo.astro";
+
 const meta = {
-  title: "Blog Statistics",
-  description:
-    "Comprehensive statistics and analytics for this blog, including post counts, reading time, popular tags, and writing activity over time.",
+	title: "写作统计",
+	description: "博客的文章数量、阅读时长、热门标签与每月写作记录。",
 };
 ---
 
 <PageLayout meta={meta}>
-  <section class="mb-10">
-    <X2PostPromo />
-  </section>
-  <h1 class="title mb-8">Blog Statistics</h1>
-  <StatsPanel />
+	<h1 class="title stats-page mb-8">写作统计</h1>
+	<StatsPanel />
 </PageLayout>

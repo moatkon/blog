@@ -1,0 +1,179 @@
+/* Keep all content visible without scripting, and skip entry motion for deep links. */
+@media (prefers-reduced-motion: no-preference) {
+	:root {
+		--settle: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			translate: 0 var(--rise, 12px);
+		}
+	}
+
+	.intro h1,
+	.intro p,
+	.intro nav,
+	.intro + .columns {
+		animation: arrive 550ms var(--settle) backwards;
+	}
+	.intro p {
+		animation-delay: 60ms;
+	}
+	.intro nav {
+		animation-delay: 110ms;
+	}
+	.intro .coast {
+		--rise: 10px;
+		animation: arrive 750ms var(--settle) 60ms backwards;
+	}
+	.intro + .columns {
+		animation-delay: 145ms;
+	}
+
+	/* Animate content only. A transformed main would move the fixed reading controls. */
+	html:not(:has(:target)) #main:not(:has(.intro)) > :is(.columns, h1, ul, .prose, .tools),
+	html:not(:has(:target)) #blog-hero {
+		--rise: 8px;
+		animation: arrive 340ms var(--settle) backwards;
+	}
+	.enter-view {
+		animation: arrive 440ms var(--settle) backwards;
+	}
+
+	/* The snapshot preserves the old ink and paper colors while the new palette spreads. */
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+	::view-transition-new(root) {
+		animation: reveal-theme 520ms cubic-bezier(0.55, 0, 0.2, 1) both;
+	}
+	@keyframes reveal-theme {
+		from {
+			clip-path: circle(0 at var(--theme-origin));
+		}
+		to {
+			clip-path: circle(var(--theme-radius) at var(--theme-origin));
+		}
+	}
+
+	/* Motion Prompt #049 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#049
+	   Motion Prompt #049-072 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#049 */
+	site-search dialog,
+	site-search dialog::backdrop {
+		transition-property: opacity, transform, display, overlay;
+		transition-duration: 280ms;
+		transition-timing-function: var(--ease-in-out-cubic);
+		transition-behavior: allow-discrete;
+		opacity: 0;
+	}
+	site-search dialog:not([open]) {
+		pointer-events: none;
+	}
+	site-search dialog {
+		transform: scale(0.9);
+	}
+	site-search dialog[open],
+	site-search dialog[open]::backdrop {
+		transition-duration: 320ms;
+		transition-timing-function: var(--ease-out-cubic);
+		opacity: 1;
+		transform: none;
+	}
+	@starting-style {
+		site-search dialog[open],
+		site-search dialog[open]::backdrop {
+			opacity: 0;
+		}
+		site-search dialog[open] {
+			transform: scale(0.9);
+		}
+	}
+
+	/* Let the browser handle details semantics even without animated auto sizes. */
+	@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+		.toc::details-content {
+			interpolate-size: allow-keywords;
+			overflow: clip;
+			block-size: 0;
+			opacity: 0;
+			transition:
+				block-size 280ms var(--ease-out-cubic),
+				opacity 200ms,
+				content-visibility 280ms allow-discrete;
+		}
+		.toc[open]::details-content {
+			block-size: auto;
+			opacity: 1;
+		}
+	}
+
+	#main-header button,
+	.tools button,
+	.chips a {
+		transition:
+			scale 220ms var(--settle),
+			translate 250ms var(--settle),
+			background-color 180ms,
+			color 180ms;
+	}
+	#main-header button:active,
+	.tools button:enabled:active,
+	.chips a:active {
+		scale: 0.94;
+		transition-duration: 90ms;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.brand span,
+		.more svg,
+		.post-directory svg,
+		.intro nav svg,
+		#main-header button svg,
+		.sidebar ol span {
+			transition: transform 360ms var(--settle);
+		}
+		.brand:hover span {
+			transform: rotate(-18deg);
+		}
+		.more:hover svg,
+		.post-directory a:hover svg,
+		.sidebar ol a:hover span {
+			transform: translateX(4px);
+		}
+		.intro nav a:hover svg,
+		#main-header button:hover svg {
+			transform: scale(1.12);
+		}
+		.chips a:hover {
+			translate: 0 -2px;
+		}
+		.preview::before {
+			content: "";
+			position: absolute;
+			inset: 0 -0.9rem;
+			border-radius: 0.65rem;
+			background: var(--tint);
+			pointer-events: none;
+			opacity: 0;
+			transform: scale(0.985);
+			transition:
+				opacity 220ms,
+				transform 300ms var(--settle);
+			z-index: -1;
+		}
+		.preview {
+			isolation: isolate;
+		}
+		.preview:is(:hover, :focus-within)::before {
+			opacity: 0.52;
+			transform: none;
+		}
+	}
+}
+
+site-search dialog::backdrop {
+	background-color: rgb(18 20 28 / 42%);
+}

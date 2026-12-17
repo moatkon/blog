@@ -1,96 +1,51 @@
-<theme-toggle class="ms-2 sm:ms-4">
-	<button class="hover:text-accent relative h-9 w-9 cursor-pointer rounded-md p-2" type="button">
-		<span class="sr-only">切换主题</span>
-		<svg
-			aria-hidden="true"
-			class="absolute start-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 scale-100 opacity-100 transition-all dark:scale-0 dark:opacity-0"
-			fill="none"
-			focusable="false"
-			id="sun-svg"
-			stroke-width="1.5"
-			viewBox="0 0 24 24"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<path
-				d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z"
-				stroke="currentColor"
-				stroke-linecap="round"
-				stroke-linejoin="round"></path>
-			<path d="M22 12L23 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-			></path>
-			<path d="M12 2V1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>
-			<path d="M12 23V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-			></path>
-			<path d="M20 20L19 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-			></path>
-			<path d="M20 4L19 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-			></path>
-			<path d="M4 20L5 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-			></path>
-			<path d="M4 4L5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-			></path>
-			<path d="M1 12L2 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-			></path>
-		</svg>
-		<svg
-			aria-hidden="true"
-			class="absolute start-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 scale-0 opacity-0 transition-all dark:scale-100 dark:opacity-100"
-			fill="none"
-			focusable="false"
-			id="moon-svg"
-			stroke="currentColor"
-			stroke-width="1.5"
-			viewBox="0 0 24 24"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<path d="M0 0h24v24H0z" fill="none" stroke="none"></path>
-			<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"
-			></path>
-			<path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2"></path>
-			<path d="M19 11h2m-1 -1v2"></path>
-		</svg>
-	</button>
-</theme-toggle>
-
+<button
+	id="theme-toggle"
+	class="grid size-10 place-items-center rounded-full hover:bg-[var(--tint)]"
+	aria-label="切换明暗主题"
+	title="切换明暗主题"
+	type="button"
+>
+	<svg
+		width="21"
+		height="21"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.8"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		<path class="dark:hidden" d="M21 12.5A9 9 0 1 1 11.5 3a7 7 0 0 0 9.5 9.5Z"></path>
+		<g class="hidden dark:block">
+			<circle cx="12" cy="12" r="4"></circle>
+			<path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path>
+		</g>
+	</svg>
+</button>
 <script>
-	// Note that if you fire the theme-change event outside of this component, it will not be reflected in the button's aria-checked attribute. You will need to add an event listener if you want that.
-	import { rootInDarkMode } from "@/utils/domElement";
+	const button = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
+	const root = document.documentElement;
+	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-	class ThemeToggle extends HTMLElement {
-		constructor() {
-			super();
-			const button = this.querySelector<HTMLButtonElement>("button");
-
-			if (button) {
-				const label = button.querySelector(".sr-only");
-				const syncState = () => {
-					const isDark = rootInDarkMode();
-					const nextLabel = isDark ? "切换到浅色主题" : "切换到深色主题";
-					button.setAttribute("aria-checked", String(isDark));
-					button.setAttribute("aria-label", nextLabel);
-					if (label) label.textContent = nextLabel;
-				};
-
-				button.setAttribute("role", "switch");
-				syncState();
-
-				button.addEventListener("click", () => {
-					document.dispatchEvent(
-						new CustomEvent("theme-change", {
-							detail: {
-								theme: rootInDarkMode() ? "light" : "dark",
-							},
-						}),
-					);
-					syncState();
-				});
-
-				document.addEventListener("theme-change", syncState);
-			} else {
-				console.warn("Theme Toggle: No button found");
-			}
-		}
+	function switchTheme() {
+		const theme = root.dataset.theme === "dark" ? "light" : "dark";
+		document.dispatchEvent(new CustomEvent("theme-change", { detail: { theme } }));
 	}
 
-	customElements.define("theme-toggle", ThemeToggle);
+	button.addEventListener("click", () => {
+		if (!document.startViewTransition || reduced.matches) {
+			switchTheme();
+			return;
+		}
+		const { left, top, width, height } = button.getBoundingClientRect();
+		const x = left + width / 2;
+		const y = top + height / 2;
+		const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+		root.style.setProperty("--theme-origin", `${x}px ${y}px`);
+		root.style.setProperty("--theme-radius", `${Math.ceil(radius)}px`);
+		const transition = document.startViewTransition(switchTheme);
+		// A second click or a hidden tab can skip the animation. The theme change still applies.
+		transition.ready.catch(() => {});
+	});
 </script>

@@ -1,165 +1,227 @@
----
-// Heavy inspiration taken from Astro Starlight -> https://github.com/withastro/starlight/blob/main/packages/starlight/components/Search.astro
-
-import "@/styles/blocks/search.css";
----
-
 <site-search class="ms-auto" id="search">
 	<button
-		class="hover:text-accent flex h-9 w-9 cursor-pointer items-center justify-center rounded-md"
+		class="trigger"
+		aria-label="搜索文章 ⌘ K"
 		aria-keyshortcuts="Control+K Meta+K"
+		aria-haspopup="dialog"
 		data-open-modal
 		disabled
 	>
 		<svg
 			aria-hidden="true"
-			class="h-7 w-7"
+			width="19"
+			height="19"
+			viewBox="0 0 24 24"
 			fill="none"
-			height="16"
 			stroke="currentColor"
 			stroke-linecap="round"
-			stroke-linejoin="round"
-			stroke-width="1.5"
-			viewBox="0 0 24 24"
-			width="16"
-			xmlns="http://www.w3.org/2000/svg"
+			stroke-width="2"
 		>
-			<path d="M0 0h24v24H0z" stroke="none"></path>
-			<path d="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M21 21l-6-6"></path>
+			<circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path>
 		</svg>
-		<span class="sr-only">Open Search</span>
+		<kbd aria-hidden="true">⌘ K</kbd>
 	</button>
-	<dialog
-		aria-label="search"
-		class="bg-global-bg h-full max-h-full w-full max-w-full border border-zinc-400 shadow-sm backdrop:backdrop-blur-sm open:flex sm:mx-auto sm:mt-16 sm:mb-auto sm:h-max sm:max-h-[calc(100%-8rem)] sm:min-h-[15rem] sm:w-5/6 sm:max-w-[48rem] sm:rounded-md"
-	>
-		<div class="dialog-frame flex grow flex-col gap-4 p-6 pt-12 sm:pt-6">
-			<button
-				class="ms-auto cursor-pointer rounded-md bg-zinc-200 p-2 font-semibold dark:bg-zinc-700"
-				data-close-modal>Close</button
-			>
-			{
-				import.meta.env.DEV ? (
-					<div class="mx-auto text-center">
-						<p>
-							Search is only available in production builds. <br />
-							Try building and previewing the site to test it out locally.
-						</p>
-					</div>
-				) : (
-					<div class="search-container">
-						<div id="cactus__search" />
-					</div>
-				)
-			}
+	<dialog aria-label="搜索文章">
+		<div class="dialog-frame">
+			<div class="mb-4 flex items-center justify-between">
+				<strong>搜索文章</strong>
+				<button class="text-accent p-2 text-sm" data-close-modal>关闭</button>
+			</div>
+			<input
+				type="search"
+				autocomplete="off"
+				placeholder="搜索标题、正文或标签"
+				aria-label="搜索标题、正文或标签"
+			/>
+			<p class="mt-4 text-sm text-[var(--muted)]" role="status"></p>
+			<ul></ul>
 		</div>
 	</dialog>
 </site-search>
-
+<style>
+	.trigger {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 2.5rem;
+		height: 2.5rem;
+		gap: 0.5rem;
+	}
+	kbd {
+		border: 1px solid var(--line);
+		border-radius: 0.35rem;
+		font: 0.77rem/1.65 system-ui;
+		padding: 0 0.3rem;
+		color: var(--muted);
+	}
+	@media (max-width: 930px) {
+		kbd {
+			display: none;
+		}
+	}
+	dialog {
+		color: var(--color-global-text);
+		background: var(--color-global-bg);
+		margin: min(10vh, 5rem) auto auto;
+		width: min(92%, 42rem);
+		max-height: 80dvh;
+		border-radius: 1rem;
+		box-shadow: 0 14px 70px #081b3930;
+	}
+	.dialog-frame {
+		padding: 1.25rem;
+	}
+	:global(html:has(#search dialog[open])) {
+		overflow: hidden;
+	}
+	input {
+		width: 100%;
+		border: 1px solid var(--line);
+		background: var(--color-global-bg);
+		border-radius: 0.55rem;
+		padding: 0.7rem 0.9rem;
+	}
+	ul :global(a) {
+		display: block;
+		padding: 0.95rem 0;
+		font-weight: 600;
+		border-bottom: 1px solid var(--line);
+	}
+	ul :global(span) {
+		display: block;
+		color: var(--muted);
+		margin-top: 0.3rem;
+		font-weight: 400;
+		font-size: 0.9rem;
+		overflow-wrap: anywhere;
+	}
+	ul :global(mark) {
+		background: var(--tint);
+		color: var(--color-accent);
+		font-weight: 600;
+	}
+</style>
 <script>
-	class SiteSearch extends HTMLElement {
-		#closeBtn: HTMLButtonElement | null;
-		#dialog: HTMLDialogElement | null;
-		#dialogFrame: HTMLDivElement | null;
-		#openBtn: HTMLButtonElement | null;
-		#controller: AbortController;
-		#searchLoaded = false;
+	import type { SearchEntry } from "@/pages/search-index.json";
 
-		constructor() {
-			super();
-			this.#openBtn = this.querySelector<HTMLButtonElement>("button[data-open-modal]");
-			this.#closeBtn = this.querySelector<HTMLButtonElement>("button[data-close-modal]");
-			this.#dialog = this.querySelector<HTMLDialogElement>("dialog");
-			this.#dialogFrame = this.querySelector(".dialog-frame");
-			this.#controller = new AbortController();
-
-			// Set up events
-			if (this.#openBtn) {
-				this.#openBtn.addEventListener("click", this.openModal);
-				this.#openBtn.disabled = false;
-			} else {
-				console.warn("Search button not found");
-			}
-
-			if (this.#closeBtn) {
-				this.#closeBtn.addEventListener("click", this.closeModal);
-			} else {
-				console.warn("Close button not found");
-			}
-
-			if (this.#dialog) {
-				this.#dialog.addEventListener("close", () => {
-					window.removeEventListener("click", this.onWindowClick);
-				});
-			} else {
-				console.warn("Dialog not found");
-			}
-
-		}
-
-		async loadSearch() {
-			if (this.#searchLoaded || import.meta.env.DEV) return;
-			this.#searchLoaded = true;
-			const { PagefindUI } = await import("@pagefind/default-ui");
-			new PagefindUI({
-				baseUrl: import.meta.env.BASE_URL,
-				bundlePath: import.meta.env.BASE_URL.replace(/\/$/, "") + "/pagefind/",
-				element: "#cactus__search",
-				showImages: false,
-				showSubResults: true,
-			});
-			this.querySelector("input")?.focus();
-		}
-
-		connectedCallback() {
-			// window events, requires cleanup
-			window.addEventListener("keydown", this.onWindowKeydown, { signal: this.#controller.signal });
-		}
-
-		disconnectedCallback() {
-			this.#controller.abort();
-		}
-
-		openModal = (event?: MouseEvent) => {
-			if (!this.#dialog) {
-				console.warn("Dialog not found");
-				return;
-			}
-
-			this.#dialog.showModal();
-			void this.loadSearch();
-			this.querySelector("input")?.focus();
-			event?.stopPropagation();
-			window.addEventListener("click", this.onWindowClick, { signal: this.#controller.signal });
-		};
-
-		closeModal = () => this.#dialog?.close();
-
-		onWindowClick = (event: MouseEvent) => {
-			// check if it's a link
-			const isLink = "href" in (event.target || {});
-			// make sure the click is either a link or outside of the dialog
-			if (
-				isLink ||
-				(document.body.contains(event.target as Node) &&
-					!this.#dialogFrame?.contains(event.target as Node))
-			) {
-				this.closeModal();
-			}
-		};
-
-		onWindowKeydown = (e: KeyboardEvent) => {
-			if (!this.#dialog) {
-				console.warn("Dialog not found");
-				return;
-			}
-			// check if it's the Control+K or ⌘+K shortcut
-			if ((e.metaKey === true || e.ctrlKey === true) && e.key === "k") {
-				this.#dialog.open ? this.closeModal() : this.openModal();
-				e.preventDefault();
-			}
-		};
+	// Match substrings directly so names and short Chinese phrases don't depend on word segmentation.
+	function resultsFor(entries: SearchEntry[], query: string) {
+		const words = query.toLowerCase().split(/\s+/);
+		return entries
+			.flatMap((entry) => {
+				const title = entry.title.toLowerCase();
+				const body = entry.sections.map((section) => section.text.toLowerCase());
+				const all = [title, ...entry.tags, ...body].join(" ");
+				if (!words.every((word) => all.includes(word))) return [];
+				const score = words.filter((word) => title.includes(word)).length;
+				const index = body.findIndex((text) => words.some((word) => text.includes(word)));
+				const section = entry.sections[Math.max(index, 0)];
+				const anchor = score === 0 && section?.anchor ? "#" + section.anchor : "";
+				return [{ entry, score, anchor, text: section?.text ?? "" }];
+			})
+			.sort((a, b) => b.score - a.score);
 	}
 
+	function snippet(text: string, query: string) {
+		const el = document.createElement("span");
+		const word = query
+			.toLowerCase()
+			.split(/\s+/)
+			.find((word) => text.toLowerCase().includes(word));
+		const index = word ? text.toLowerCase().indexOf(word) : 0;
+		const start = Math.max(0, index - 24);
+		const end = Math.max(start + 90, index + (word?.length ?? 0));
+		el.append(start ? "…" : "", text.slice(start, index));
+		if (word) {
+			const mark = document.createElement("mark");
+			mark.textContent = text.slice(index, index + word.length);
+			el.append(mark);
+		}
+		el.append(text.slice(index + (word?.length ?? 0), end), end < text.length ? "…" : "");
+		return el;
+	}
+
+	class SiteSearch extends HTMLElement {
+		connectedCallback() {
+			const open = this.querySelector<HTMLButtonElement>("[data-open-modal]")!;
+			const dialog = this.querySelector("dialog")!;
+			const input = dialog.querySelector("input")!;
+			const status = dialog.querySelector("p")!;
+			const list = dialog.querySelector("ul")!;
+			const shortcut = this.querySelector("kbd")!;
+			if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) shortcut.textContent = "Ctrl K";
+			open.setAttribute("aria-label", `搜索文章 ${shortcut.textContent}`);
+			let entries: SearchEntry[] | undefined;
+			function refresh() {
+				if (!entries) return;
+				const query = input.value.trim();
+				const results = resultsFor(entries, query);
+				status.textContent = !query
+					? "最近文章"
+					: results.length
+						? `找到 ${results.length} 篇文章`
+						: "没有找到匹配的文章，试试其他关键词";
+				list.replaceChildren();
+				for (const { entry, anchor, text } of query ? results : results.slice(0, 5)) {
+					const item = document.createElement("li");
+					const link = document.createElement("a");
+					link.href = entry.url + anchor;
+					link.textContent = entry.title;
+					if (query && text) link.append(snippet(text, query));
+					item.append(link);
+					list.append(item);
+				}
+			}
+			async function show() {
+				dialog.showModal();
+				dialog.scrollTop = 0;
+				input.focus();
+				input.select();
+				if (entries) return;
+				status.textContent = "正在加载文章…";
+				try {
+					const response = await fetch("/search-index.json");
+					if (!response.ok) throw new Error();
+					entries = await response.json();
+					refresh();
+				} catch {
+					status.textContent = "搜索加载失败，请关闭后重试。";
+				}
+			}
+			open.disabled = false;
+			open.addEventListener("click", show);
+			input.addEventListener("input", refresh);
+			dialog.addEventListener("keydown", (e) => {
+				if (e.isComposing) return;
+				if (e.key === "Escape") {
+					e.preventDefault();
+					dialog.close();
+					return;
+				}
+				const links = Array.from(list.querySelectorAll("a"));
+				const index = links.findIndex((link) => link === e.target);
+				if (e.key === "Enter" && e.target === input) links[0]?.click();
+				if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+					e.preventDefault();
+					const next = index + (e.key === "ArrowDown" ? 1 : -1);
+					(links[next] ?? input).focus();
+				}
+			});
+			dialog.addEventListener("click", (e) => {
+				if (
+					e.target === dialog ||
+					(e.target instanceof Element && e.target.closest("[data-close-modal],a"))
+				)
+					dialog.close();
+			});
+			window.addEventListener("keydown", (e) => {
+				if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+					e.preventDefault();
+					if (dialog.open) dialog.close();
+					else void show();
+				}
+			});
+		}
+	}
 	customElements.define("site-search", SiteSearch);
 </script>

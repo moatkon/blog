@@ -1,82 +1,136 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+import LineIcon from "@/components/LineIcon.astro";
 import PostPreview from "@/components/blog/PostPreview.astro";
-import X2PostPromo from "@/components/blog/X2PostPromo.astro";
+import Sidebar from "@/components/blog/Sidebar.astro";
 import { getAllPosts } from "@/data/post";
 import { siteConfig } from "@/site.config";
 import PageLayout from "@/layouts/Base.astro";
 import { collectionDateSort } from "@/utils/date";
 
-// Posts
-const MAX_POSTS = 10;
-const allPosts = await getAllPosts();
-const allPostsByDate = allPosts
-  .sort(collectionDateSort)
-  .slice(0, MAX_POSTS) as CollectionEntry<"post">[];
-
-// Pinned Posts, set to a max of 3;
-const MAX_PINNED_POSTS = 3;
-const allPinnedPosts = allPosts
-  .filter((p) => p.data.pinned)
-  .sort(collectionDateSort)
-  .slice(0, MAX_PINNED_POSTS);
+const recent = (await getAllPosts()).filter(post => !post.data.draft).sort(collectionDateSort).slice(0, 10);
 ---
 
 <PageLayout meta={{ title: siteConfig.title }}>
-  <section class="mb-12">
-    <X2PostPromo variant="hero" />
-  </section>
-  <section>
-    <h1 class="title mb-6">Hello!</h1>
-    <p class="mb-4">I'm Moatkon. This is my blog.</p>
-    <p class="mb-6 text-sm text-zinc-500 dark:text-zinc-400">— 2025-08-03</p>
-
-    <p class="title-min mt-6 mb-6">The way I roll:</p>
-    <ul class="list-inside list-disc" role="list">
-      <li>Stay healthy.</li>
-      <li>Enjoy Now.</li>
-      <li>If it’s not my business, let them.</li>
-      <li>Respect the rules, follow the rules.</li>
-      <li>Nobody likes unasked-for advice.</li>
-      <li>Working for money is hard, but living without it is harder.</li>
-      <li>Endure what others can’t. Do what others won’t.</li>
-      <li>It's just a job.</li>
-      <li>You can’t chase two rabbits at once — focus brings success.</li>
-    </ul>
-
-  </section>
-  {
-    allPinnedPosts.length > 0 && (
-      <section class="mt-16">
-        <h2 class="title text-accent mb-6 text-xl">Pinned Posts</h2>
-        <ul class="space-y-4" role="list">
-          {allPinnedPosts.map((p) => (
-            <li class="grid gap-1 sm:grid-cols-[auto_1fr]">
-              <PostPreview post={p} />
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-  <section class="mt-16">
-    <h2 class="title text-accent mb-6 text-xl">
-      <a href="/posts/" class="title text-accent text-xl">Recent Posts</a>
-    </h2>
-    <ul class="space-y-4" role="list">
-      {
-        allPostsByDate.map((p) => (
-          <li class="grid gap-1 sm:grid-cols-[auto_1fr]">
-            <PostPreview post={p} />
-          </li>
-        ))
-      }
-
-      <li class="grid gap-1 sm:grid-cols-[auto_1fr]">
-        <a class="min-w-30 font-semibold text-accent" href="/posts">
-          → All Posts
-        </a>
-      </li>
-    </ul>
-  </section>
+	<section class="intro">
+		<div>
+			<h1>Hi, I’m <em>Moatkon</em>.</h1>
+			<p>一名软件开发工程师，记录生活、思考与产品实践。</p>
+			<nav aria-label="个人链接">
+				<a href="https://github.com/moatkon" rel="noopener noreferrer" target="_blank"
+					><Icon name="mdi:github" width="21" height="21" />GitHub</a
+				>
+				<a href="https://moatkon.com" rel="noopener noreferrer" target="_blank"
+					><LineIcon name="globe" />个人主页</a
+				>
+				<a href="/rss.xml"><LineIcon name="rss" />RSS 订阅</a>
+			</nav>
+		</div>
+		<div class="coast" aria-hidden="true"></div>
+	</section>
+	<div class="columns">
+		<section>
+			<div class="flex items-center justify-between">
+				<h2 class="section-title"><LineIcon name="feather" />最新文章</h2>
+				<a class="more" href="/posts/">全部文章 <LineIcon name="arrow" /></a>
+			</div>
+			<ul>
+				{
+					recent.map((post) => (
+						<li>
+							<PostPreview post={post} withDesc />
+						</li>
+					))
+				}
+			</ul>
+			<a class="more mt-6" href="/posts/">浏览全部文章 <LineIcon name="arrow" /></a>
+		</section>
+		<Sidebar />
+	</div>
 </PageLayout>
+<style>
+	.intro {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 2.5rem 0;
+		border-bottom: 1px solid var(--line);
+		margin-bottom: 2.6rem;
+	}
+	.coast {
+		width: 56%;
+		aspect-ratio: 5 / 2;
+		background: url("/coast.webp") center / contain no-repeat;
+		mix-blend-mode: multiply;
+		filter: brightness(1.01);
+	}
+	:global([data-theme="dark"]) .coast {
+		background-image: url("/coast-dark.webp");
+		mix-blend-mode: normal;
+		filter: none;
+	}
+	h1 {
+		font: bold clamp(2.35rem, 4.25vw, 3.6rem)/1.18 var(--font-display);
+		color: var(--color-accent-2);
+		letter-spacing: -0.055em;
+	}
+	em {
+		color: var(--color-accent);
+		letter-spacing: -0.045em;
+	}
+	p {
+		font-size: 1.02rem;
+		text-wrap: balance;
+		margin: 1.1rem 0 1.35rem;
+	}
+	nav,
+	nav a {
+		display: flex;
+		align-items: center;
+	}
+	nav {
+		gap: 1.45rem;
+	}
+	nav a {
+		gap: 0.42rem;
+		font-size: 0.9rem;
+		font-weight: 500;
+		padding-block: 0.3rem;
+	}
+	@media (max-width: 980px) {
+		.coast {
+			width: 50%;
+		}
+		p {
+			font-size: 0.94rem;
+		}
+	}
+	@media (max-width: 760px) {
+		.intro {
+			flex-direction: column;
+			align-items: start;
+			gap: 1.2rem;
+			margin-bottom: 1.7rem;
+			padding: 2rem 0 1.3rem;
+		}
+		.coast {
+			width: 100%;
+			max-width: 28rem;
+			align-self: center;
+		}
+		h1 {
+			font-size: clamp(2rem, 10vw, 2.9rem);
+		}
+		p {
+			margin: 0.75rem 0;
+			text-wrap: pretty;
+		}
+		nav {
+			gap: clamp(0.7rem, 4vw, 1.45rem);
+		}
+		nav a {
+			font-size: 0.84rem;
+			gap: 0.3rem;
+		}
+	}
+</style>

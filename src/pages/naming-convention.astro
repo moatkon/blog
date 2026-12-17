@@ -1,35 +1,30 @@
 ---
 import NamingDisplay from "@/components/NamingDisplay.astro";
 import PageLayout from "@/layouts/Base.astro";
-import X2PostPromo from "@/components/blog/X2PostPromo.astro";
+
 const meta = {
-  title: "Naming Convention",
-  description: "Naming Convention",
+	title: "文章命名规范",
+	description: "文章命名规范",
 };
 ---
 
 <PageLayout meta={meta}>
-  <section class="mb-10">
-    <X2PostPromo />
-  </section>
-  <div class="prose prose-sm max-w-none">
-    <h1 class="title mb-6">{meta.title}</h1>
-    <NamingDisplay />
-    <h2>周记命名规范:</h2>
-    <ul class="list-inside list-disc" role="list">
-      <li>
-        <strong>YYYY W{"{num}"}</strong>: 使用场景:周记。举例: <strong
-          >2025 W37</strong
-        > 表示2025年第37周
-      </li>
-    </ul>
-    <h2>日记命名规范:</h2>
-    <ul class="list-inside list-disc" role="list">
-      <li>
-        <strong>YYYY W{"{num}"} D{"{num}"}</strong>: 使用场景:日记。举例: <strong
-          >2025 W37 D1</strong
-        > 表示2025年第37周第一天
-      </li>
-    </ul>
-  </div>
+	<div class="prose prose-sm max-w-none">
+		<h1 class="title mb-6">{meta.title}</h1>
+		<NamingDisplay />
+		<h2>周记命名规范:</h2>
+		<ul class="list-inside list-disc" role="list">
+			<li>
+				<strong>YYYY W{"{num}"}</strong>: 使用场景:周记。举例: <strong>2025 W37</strong> 表示2025年第37周
+			</li>
+		</ul>
+		<h2>日记命名规范:</h2>
+		<ul class="list-inside list-disc" role="list">
+			<li>
+				<strong>YYYY W{"{num}"} D{"{num}"}</strong>: 使用场景:日记。举例: <strong
+					>2025 W37 D1</strong
+				> 表示2025年第37周第一天
+			</li>
+		</ul>
+	</div>
 </PageLayout>

@@ -1,49 +1,33 @@
 ---
-import { menuLinks, siteConfig } from "@/site.config";
-
-const year = new Date().getFullYear();
+import { siteConfig } from "@/site.config";
 ---
 
-<footer
-	class="mt-auto flex w-full flex-col items-center justify-center gap-y-2 pt-20 pb-4 text-center align-top font-semibold text-gray-600 sm:flex-row sm:justify-between sm:text-xs dark:text-gray-400"
->
-	<div class="me-0 sm:me-4">
-		&copy; {year} {siteConfig.author}
-		<span class="inline-block">
-			·&nbsp;<a
-				class="hover:text-global-text hover:underline"
-				href="/stats">统计</a
-			>
-		</span>
-		<span class="inline-block">
-			·&nbsp;<a
-				class="hover:text-global-text hover:underline"
-				href="/naming-convention">Naming</a
-			>
-		</span>
-		<span class="inline-block">
-			·&nbsp;<a
-				class="text-accent font-semibold hover:text-global-text hover:underline"
-				href="https://x2post.com"
-				rel="noopener noreferrer"
-				target="_blank">X2Post 创造者社区&nbsp;↗</a
-			>
-		</span>
+<footer class="mt-auto">
+	<div class="shell">
+		<span>© {new Date().getFullYear()} {siteConfig.author}</span>
+		<nav aria-label="更多链接">
+			<a href="/stats">统计</a>
+			<a href="/naming-convention">命名规范</a>
+			<a href="/rss.xml">RSS</a>
+			<a href="https://x2post.com" rel="noopener noreferrer" target="_blank">X2Post 创造者社区 ↗</a>
+		</nav>
 	</div>
-	<nav
-		aria-labelledby="footer_links"
-		class="flex gap-x-2 sm:gap-x-0 sm:divide-x sm:divide-gray-500"
-	>
-		<p id="footer_links" class="sr-only">More on this site</p>
-		{
-			menuLinks.map((link) => (
-				<a
-					class="hover:text-global-text px-4 py-2 hover:underline sm:py-0"
-					href={link.path}
-				>
-					{link.title}
-				</a>
-			))
-		}
-	</nav>
 </footer>
+<style>
+	footer {
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+	.shell,
+	nav {
+		display: flex;
+		gap: 0.8rem 1.4rem;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+	}
+	.shell {
+		padding-block: 1.8rem;
+	}
+</style>

@@ -32,30 +32,11 @@ export const siteConfig: SiteConfig = {
 
 // Used to generate links in both the Header & Footer.
 export const menuLinks: { path: string; title: string }[] = [
-  {
-		path: "/",
-		title: "Home",
-	},
-	{
-		path: "/posts/",
-		title: "Posts",
-	},
-	// {
-	// 	path: "/notes/",
-	// 	title: "Notes",
-	// },
-	{
-		path: "/tags/",
-		title: "Tags",
-	},
-	// {
-	// 	path: "/stats/",
-	// 	title: "Stats",
-	// },
-	{
-		path: "/about/",
-		title: "About",
-	},
+	{ path: "/", title: "首页" },
+	{ path: "/posts/", title: "文章" },
+	{ path: "/tags/", title: "标签" },
+	{ path: "/archive/", title: "归档" },
+	{ path: "/about/", title: "关于" },
 ];
 
 // https://expressive-code.com/reference/configuration/

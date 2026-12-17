@@ -1,0 +1,72 @@
+<nav class="tools" aria-label="阅读工具">
+	<a class="more me-auto" href="/posts/">← 全部文章</a>
+	<button type="button" aria-label="A− 减小字号" title="减小字号" data-decrease>A−</button>
+	<button type="button" aria-label="A+ 增大字号" title="增大字号" data-increase>A+</button>
+	<button type="button" data-copy aria-live="polite">复制链接</button>
+</nav>
+<style>
+	.tools {
+		display: flex;
+		align-items: center;
+		margin-bottom: 1.5rem;
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+	button {
+		padding: 0.5rem;
+		min-width: 2.4rem;
+		height: 2.5rem;
+		border-radius: 0.45rem;
+	}
+	button:hover {
+		background: var(--tint);
+	}
+	button:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+	[data-copy] {
+		min-width: 5rem;
+		margin-left: 0.25rem;
+	}
+</style>
+<script is:inline>
+	(() => {
+		const decrease = document.querySelector("[data-decrease]");
+		const increase = document.querySelector("[data-increase]");
+		const copy = document.querySelector("[data-copy]");
+		let size = 17;
+		try {
+			size = Number(localStorage.getItem("reader-size")) || size;
+		} catch {}
+		function resize() {
+			size = Math.max(15, Math.min(23, size));
+			document.documentElement.style.setProperty("--reader-size", size / 16 + "rem");
+			decrease.disabled = size <= 15;
+			increase.disabled = size >= 23;
+		}
+		resize();
+		for (const button of [decrease, increase]) {
+			button.addEventListener("click", () => {
+				size += button === increase ? 2 : -2;
+				resize();
+				try {
+					localStorage.setItem("reader-size", String(size));
+				} catch {}
+			});
+		}
+		let timer;
+		copy.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(location.href);
+				copy.textContent = "已复制";
+			} catch {
+				window.prompt("复制文章链接", location.href);
+			}
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				copy.textContent = "复制链接";
+			}, 2000);
+		});
+	})();
+</script>

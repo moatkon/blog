@@ -12,14 +12,7 @@ interface Props {
 }
 
 const {
-	meta: {
-		articleDate,
-		description,
-		noindex,
-		ogImage,
-		title,
-		updatedDate,
-	},
+	meta: { articleDate, description, noindex, ogImage, title, updatedDate },
 } = Astro.props;
 const metaDescription = description?.trim() || siteConfig.description;
 ---
@@ -34,35 +27,33 @@ const metaDescription = description?.trim() || siteConfig.description;
 			title={title}
 			updatedDate={updatedDate}
 		/>
-	</head>
-	<body
-		class="bg-global-bg text-global-text mx-auto flex min-h-screen max-w-3xl flex-col px-4 pt-16 text-sm font-normal antialiased sm:px-8"
-	>
 		<ThemeProvider />
+	</head>
+	<body class="bg-global-bg text-global-text flex min-h-screen flex-col antialiased">
 		<SkipLink />
 		<Header />
-		<main id="main" tabindex="-1">
+		<main class="shell" id="main" tabindex="-1">
 			<slot />
 		</main>
 		<Footer />
-		<script is:inline type="speculationrules">
-			{
-				"prefetch": [
-					{
-						"where": {
-							"href_matches": "/*"
-						},
-						"eagerness": "immediate"
+		<script>
+			// Observe only rows initially below the fold. Don't hide content while waiting for JS.
+			const rows = document.querySelectorAll(".preview, .post-directory > li, .sidebar > section");
+			const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+			if (rows.length && motion.matches && "IntersectionObserver" in window && !location.hash) {
+				const observer = new IntersectionObserver((entries) => {
+					for (const entry of entries) {
+						if (!entry.isIntersecting) continue;
+						observer.unobserve(entry.target);
+						if (entry.boundingClientRect.top > 0 && !entry.target.matches(":focus-within")) {
+							entry.target.classList.add("enter-view");
+						}
 					}
-				],
-				"prerender": [
-					{
-						"where": {
-							"href_matches": "/*"
-						},
-						"eagerness": "moderate"
-					}
-				]
+				});
+				for (const row of rows) {
+					if (row.getBoundingClientRect().top > innerHeight) observer.observe(row);
+				}
+				motion.addEventListener("change", () => observer.disconnect(), { once: true });
 			}
 		</script>
 	</body>

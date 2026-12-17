@@ -1,0 +1,109 @@
+---
+import { getAllPosts, getUniqueTagsWithCount, getPostsCountByYear } from "@/data/post";
+import LineIcon from "@/components/LineIcon.astro";
+import { collectionDateSort } from "@/utils/date";
+const posts = (await getAllPosts()).filter(post => !post.data.draft).sort(collectionDateSort);
+const pinned = posts.filter((p) => p.data.pinned).slice(0, 3);
+const tags = getUniqueTagsWithCount(posts).slice(0, 8);
+const years = getPostsCountByYear(posts);
+---
+
+<aside class="sidebar">
+	{
+		pinned.length > 0 && (
+			<section>
+				<h2 class="section-title">
+					<LineIcon name="pin" />
+					置顶文章
+				</h2>
+				<ol>
+					{pinned.map((p, i) => (
+						<li>
+							<a href={`/posts/${p.id}/`}>
+								<span aria-hidden="true">0{i + 1}</span>
+								{p.data.title}
+							</a>
+						</li>
+					))}
+				</ol>
+			</section>
+		)
+	}
+	{
+		tags.length > 0 && (
+			<section>
+				<h2 class="section-title">
+					<>
+						<LineIcon name="tag" />
+						<a href="/tags/">热门标签</a>
+					</>
+				</h2>
+				<ul class="chips">
+					{tags.map(([tag, count]) => (
+						<li>
+							<a href={`/tags/${tag}/`}>
+								# {tag}
+								<small>{count}</small>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+	<section>
+		<h2 class="section-title"><LineIcon name="calendar" /><a href="/archive/">按年归档</a></h2>
+		{
+			years.map(([year, count]) => (
+				<a class="year" href={`/archive/${year}/`}>
+					{year}
+					<span>{count} 篇</span>
+				</a>
+			))
+		}
+	</section>
+	<div class="project">
+		<a
+			href="https://x2post.com"
+			target="_blank"
+			rel="noopener noreferrer"
+			class="flex items-center gap-2 font-semibold"
+			><img width="24" height="24" src="/x2post.svg" alt="" />X2Post 创造者社区 ↗</a
+		>
+		<a class="more mt-3" href="/posts/2026/08/23/"
+			>读读上线故事 <LineIcon name="arrow" size={16} /></a
+		>
+	</div>
+</aside>
+<style>
+	ol a {
+		display: flex;
+		gap: 1rem;
+		font-size: 0.97rem;
+		line-height: 1.65;
+		align-items: baseline;
+		padding: 0.48rem 0;
+		font-weight: 500;
+	}
+	ol span {
+		font: italic 1.2rem var(--font-display);
+		color: var(--color-accent);
+	}
+	small {
+		font-variant-numeric: tabular-nums;
+	}
+	.year {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		border-bottom: 1px solid var(--line);
+		padding: 0.55rem 0;
+	}
+	.year span {
+		font-size: 0.86rem;
+		color: var(--muted);
+	}
+	.project {
+		font-size: 0.95rem;
+	}
+</style>

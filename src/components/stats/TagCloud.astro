@@ -5,7 +5,7 @@ export interface Props {
 	maxTags?: number;
 }
 
-const { tags, title = "Posts Popular Tags", maxTags = 20 } = Astro.props;
+const { tags, title = "热门标签", maxTags = 20 } = Astro.props;
 
 // Get top tags and calculate font sizes
 const topTags = tags.slice(0, maxTags);
@@ -34,8 +34,8 @@ function getOpacity(count: number): string {
 	if (ratio >= 0.8) return "opacity-100";
 	if (ratio >= 0.6) return "opacity-90";
 	if (ratio >= 0.4) return "opacity-80";
-	if (ratio >= 0.2) return "opacity-70";
-	return "opacity-60";
+	if (ratio >= 0.2) return "opacity-90";
+	return "opacity-90";
 }
 ---
 
@@ -56,7 +56,7 @@ function getOpacity(count: number): string {
 						cactus-link font-medium transition-transform duration-200 hover:scale-110
 						${getFontSize(count)} ${getOpacity(count)}
 					`}
-						title={`${count} post${count > 1 ? "s" : ""}`}
+						title={`${count} 篇文章`}
 					>
 						#{tag}
 					</a>
@@ -64,7 +64,7 @@ function getOpacity(count: number): string {
 			</div>
 		) : (
 			<div class="text-center py-8 text-gray-500 dark:text-gray-400">
-				<p>No tags found</p>
+				<p>暂无标签</p>
 			</div>
 		)
 	}
@@ -76,7 +76,7 @@ function getOpacity(count: number): string {
 					href="/tags/"
 					class="text-sm text-accent hover:text-accent-2 transition-colors"
 				>
-					View all {tags.length} tags →
+					查看全部 {tags.length} 个标签 →
 				</a>
 			</div>
 		)

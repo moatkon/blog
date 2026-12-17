@@ -1,22 +1,18 @@
 ---
-import X2PostPromo from "@/components/blog/X2PostPromo.astro";
 import PageLayout from "@/layouts/Base.astro";
 
 const meta = {
 	description: "关于 Moatkon 和这个博客",
-	title: "About",
+	title: "关于我",
 };
 ---
 
 <PageLayout meta={meta}>
-	<section class="mb-10">
-		<X2PostPromo />
-	</section>
-	<div class="prose prose-sm max-w-none">
-		<h1 class="title mb-6">About</h1>
+	<div class="prose max-w-none">
+		<h1 class="title mb-6">关于我</h1>
 		<p>Hi, 我是一名软件开发工程师。建设这个博客的目的是为了记录和思考。</p>
 
-		<h2>Moatkon's</h2>
+		<h2>个人链接</h2>
 		<ul role="list">
 			<li>
 				博客开源：<a
@@ -68,7 +64,21 @@ const meta = {
 			</li>
 		</ul>
 
-		<h2>Likes</h2>
+		<p class="mb-6 text-sm text-zinc-500 dark:text-zinc-400">— 2025-08-03</p>
+
+		<h2>The way I roll</h2>
+		<ul class="list-inside list-disc" role="list">
+			<li>Stay healthy.</li>
+			<li>Enjoy Now.</li>
+			<li>If it’s not my business, let them.</li>
+			<li>Respect the rules, follow the rules.</li>
+			<li>Nobody likes unasked-for advice.</li>
+			<li>Working for money is hard, but living without it is harder.</li>
+			<li>Endure what others can’t. Do what others won’t.</li>
+			<li>It's just a job.</li>
+			<li>You can’t chase two rabbits at once — focus brings success.</li>
+		</ul>
+		<h2>兴趣</h2>
 		<ul role="list">
 			<li>
 				<a
@@ -96,7 +106,7 @@ const meta = {
 			</li>
 		</ul>
 
-		<h2>Thanks</h2>
+		<h2>致谢</h2>
 		<p>
 			本网站基于<a
 				class="cactus-link"
@@ -106,8 +116,8 @@ const meta = {
 			>构建。
 		</p>
 
-		<h2>Support</h2>
-		<p>If you enjoy what I do, please support me on:</p>
+		<h2>支持</h2>
+		<p>如果你喜欢这个博客，可以通过 Ko-fi 支持我。</p>
 		<p>
 			<a
 				class="inline-block"

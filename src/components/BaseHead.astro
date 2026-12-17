@@ -26,8 +26,6 @@ const socialImageURL = new URL(
 	Astro.url,
 ).href;
 const publisherLogoURL = new URL("/moatkon-icon.png", Astro.site).href;
-const fontStylesheetURL =
-	"https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap";
 const structuredData = articleDate
 	? JSON.stringify({
 			"@context": "https://schema.org",
@@ -53,30 +51,16 @@ const structuredData = articleDate
 <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 <title>{siteTitle}</title>
 <meta
-	content="#fafafa"
+	content="#fcfbf8"
 	media="(prefers-color-scheme: light)"
 	name="theme-color"
 />
 <meta
-	content="#1d1f21"
+	content="#121c2a"
 	media="(prefers-color-scheme: dark)"
 	name="theme-color"
 />
 {noindex && <meta content="noindex, nofollow" name="robots" />}
-
-{/* DM Sans Variable Font — load asynchronously so a slow font CDN never blocks first paint */}
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href={fontStylesheetURL} />
-<link
-	href={fontStylesheetURL}
-	media="print"
-	onload="this.media='all'"
-	rel="stylesheet"
-/>
-<noscript>
-	<link href={fontStylesheetURL} rel="stylesheet" />
-</noscript>
 
 {/* Icons */}
 <link href="/moatkon-icon.png" rel="icon" type="image/png" />
@@ -163,7 +147,7 @@ const structuredData = articleDate
 {
 	structuredData && (
 		<script
-			type="application/ld+json"
+			is:inline type="application/ld+json"
 			set:html={structuredData}
 		/>
 	)

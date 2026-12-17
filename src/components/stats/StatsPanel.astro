@@ -41,37 +41,37 @@ const writingPeriodDays =
 	<!-- Blog Statistics -->
 	<section>
 		<h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-			Posts Statistics
+			文章概览
 		</h2>
 		<div
 			class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
 		>
 			<StatCard
-				title="Total Posts"
+				title="文章总数"
 				value={stats.totalPosts}
-				subtitle={`${stats.postsThisYear} this year`}
+				subtitle={`${stats.postsThisYear} 篇发表于今年`}
 				icon="📝"
 				href="/posts/"
 			/>
 
 			<StatCard
-				title="Total Words"
+				title="累计字数"
 				value={formatNumber(stats.totalWords)}
-				subtitle={`~${Math.round(stats.totalWords / 250)} pages`}
+				subtitle={`约 ${Math.round(stats.totalWords / 250)} 页`}
 				icon="📖"
 			/>
 
 			<StatCard
-				title="Reading Time"
-				value={`${Math.round(stats.totalReadingTime)} min`}
-				subtitle={`~${Math.round(stats.totalReadingTime / 60)} hours`}
+				title="阅读总时长"
+				value={`${Math.round(stats.totalReadingTime)} 分钟`}
+				subtitle={`约 ${Math.round(stats.totalReadingTime / 60)} 小时`}
 				icon="⏱️"
 			/>
 
 			<StatCard
-				title="Average Length"
-				value={`${stats.averageWordsPerPost} words`}
-				subtitle={`${stats.averageReadingTimePerPost} min read`}
+				title="平均篇幅"
+				value={`${stats.averageWordsPerPost} 字`}
+				subtitle={`${stats.averageReadingTimePerPost} 分钟读完`}
 				icon="📊"
 			/>
 		</div>
@@ -80,30 +80,30 @@ const writingPeriodDays =
 	<!-- Activity Stats -->
 	<section>
 		<h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-			Posts Writing Activity
+			近期写作
 		</h3>
 		<div
 			class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
 		>
 			<StatCard
-				title="This Month"
+				title="本月"
 				value={stats.postsThisMonth}
-				subtitle="posts published"
+				subtitle="篇文章"
 				icon="📅"
 			/>
 
 			<StatCard
-				title="This Year"
+				title="今年"
 				value={stats.postsThisYear}
-				subtitle="posts published"
+				subtitle="篇文章"
 				icon="🗓️"
 			/>
 
 			{
 				daysSinceLastPost !== null && (
 					<StatCard
-						title="Last Post"
-						value={`${daysSinceLastPost} days ago`}
+						title="最近发表"
+						value={`${daysSinceLastPost} 天前`}
 						subtitle={
 							stats.lastPostDate
 								? getFormattedDate(stats.lastPostDate)
@@ -119,7 +119,7 @@ const writingPeriodDays =
 	<!-- Detailed Stats -->
 	<section>
 		<h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-			Posts Detailed Information
+			写作记录
 		</h3>
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-4">
 			<!-- Writing Period -->
@@ -127,12 +127,12 @@ const writingPeriodDays =
 				stats.firstPostDate && stats.lastPostDate && (
 					<div class="bg-white dark:bg-zinc-800 rounded-lg border border-gray-200 dark:border-zinc-700 p-6">
 						<h4 class="font-semibold text-gray-900 dark:text-white mb-3">
-							Writing Journey
+							写作历程
 						</h4>
 						<div class="space-y-2 text-sm">
 							<div class="flex justify-between">
 								<span class="text-gray-600 dark:text-gray-400">
-									First post:
+									第一篇
 								</span>
 								<span class="font-medium">
 									{getFormattedDate(stats.firstPostDate)}
@@ -140,7 +140,7 @@ const writingPeriodDays =
 							</div>
 							<div class="flex justify-between">
 								<span class="text-gray-600 dark:text-gray-400">
-									Latest post:
+									最近一篇
 								</span>
 								<span class="font-medium">
 									{getFormattedDate(stats.lastPostDate)}
@@ -149,24 +149,24 @@ const writingPeriodDays =
 							{writingPeriodDays && (
 								<div class="flex justify-between">
 									<span class="text-gray-600 dark:text-gray-400">
-										Writing period:
+										写作跨度
 									</span>
 									<span class="font-medium">
-										{writingPeriodDays} days
+										{writingPeriodDays} 天
 									</span>
 								</div>
 							)}
 							{writingPeriodDays && (
 								<div class="flex justify-between">
 									<span class="text-gray-600 dark:text-gray-400">
-										Average frequency:
+										平均频率
 									</span>
 									<span class="font-medium">
 										{Math.round(
 											writingPeriodDays /
 												stats.totalPosts,
 										)}{" "}
-										days/post
+										天一篇
 									</span>
 								</div>
 							)}
@@ -175,19 +175,19 @@ const writingPeriodDays =
 				)
 			}
 
-			<!-- Post Records -->
+			<!-- 篇幅记录 -->
 			<div
 				class="bg-white dark:bg-zinc-800 rounded-lg border border-gray-200 dark:border-zinc-700 p-6"
 			>
 				<h4 class="font-semibold text-gray-900 dark:text-white mb-3">
-					Post Records
+					篇幅记录
 				</h4>
 				<div class="space-y-3 text-sm">
 					{
 						stats.longestPost && (
 							<div>
 								<div class="text-gray-600 dark:text-gray-400 mb-1">
-									Longest post:
+									最长文章
 								</div>
 								<a
 									href={`/posts/${stats.longestPost.id}/`}
@@ -196,7 +196,7 @@ const writingPeriodDays =
 									{stats.longestPost.title}
 								</a>
 								<div class="text-xs text-gray-500 dark:text-gray-500">
-									{stats.longestPost.words} words
+									{stats.longestPost.words} 字
 								</div>
 							</div>
 						)
@@ -207,7 +207,7 @@ const writingPeriodDays =
 							stats.shortestPost.id !== stats.longestPost?.id && (
 								<div>
 									<div class="text-gray-600 dark:text-gray-400 mb-1">
-										Shortest post:
+										最短文章
 									</div>
 									<a
 										href={`/posts/${stats.shortestPost.id}/`}
@@ -216,7 +216,7 @@ const writingPeriodDays =
 										{stats.shortestPost.title}
 									</a>
 									<div class="text-xs text-gray-500 dark:text-gray-500">
-										{stats.shortestPost.words} words
+										{stats.shortestPost.words} 字
 									</div>
 								</div>
 							)
@@ -237,7 +237,7 @@ const writingPeriodDays =
 		Object.keys(stats.postsByYear).length > 0 && (
 			<section>
 				<h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-					Posts by Year
+					年度文章
 				</h3>
 				<div class="bg-white dark:bg-zinc-800 rounded-lg border border-gray-200 dark:border-zinc-700 p-6">
 					<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -248,7 +248,7 @@ const writingPeriodDays =
 									<a
 										class="text-lg font-medium"
 										href={`/archive/${year}/`}
-										title={`View all posts from ${year}`}
+										title={`查看 ${year} 年的文章`}
 									>
 										<div class="text-2xl font-bold text-gray-900 dark:text-white">
 											{count}

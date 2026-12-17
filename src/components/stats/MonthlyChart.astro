@@ -6,22 +6,9 @@ export interface Props {
 	title?: string;
 }
 
-const { data, title = "Monthly Posts" } = Astro.props;
+const { data, title = "每月发文" } = Astro.props;
 
-const MONTHS = [
-	"Jan",
-	"Feb",
-	"Mar",
-	"Apr",
-	"May",
-	"Jun",
-	"Jul",
-	"Aug",
-	"Sep",
-	"Oct",
-	"Nov",
-	"Dec",
-];
+const MONTHS = Array.from({length:12}, (_,i)=>String(i+1));
 
 const years = [...new Set(data.map((d) => d.year))]
 	.sort((a, b) => b - a)
@@ -110,7 +97,7 @@ const initial = series[0];
 									data-bar={index}
 									data-month={MONTHS[index]}
 									style={`height:${height}px`}
-									title={`${MONTHS[index]} ${initial.year}: ${count} posts`}
+									title={`${initial.year} 年 ${MONTHS[index]} 月 · ${count} 篇`}
 								/>
 							</div>
 						);
@@ -125,7 +112,7 @@ const initial = series[0];
 			</div>
 		) : (
 			<div class="py-8 text-center text-gray-500 dark:text-gray-400">
-				<p>No data available</p>
+				<p>暂无数据</p>
 			</div>
 		)
 	}
@@ -166,13 +153,13 @@ const initial = series[0];
 		border-radius: 8px;
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: color-mix(in srgb, var(--color-global-text) 62%, transparent);
+		color: color-mix(in srgb, var(--color-global-text) 85%, transparent);
 		transition: color 0.25s var(--ease-in-out-cubic);
 		cursor: pointer;
 	}
 
 	.seg__btn[aria-selected="true"] {
-		color: #fff;
+		color: var(--color-global-bg);
 	}
 
 	.seg__btn:focus-visible {
@@ -230,7 +217,7 @@ const initial = series[0];
 				bar.style.height = `${height}px`;
 				bar.classList.toggle("is-peak", count === max && count > 0);
 				const month = bar.dataset.month ?? "";
-				bar.title = `${month} ${tab.dataset.year ?? ""}: ${count} posts`;
+				bar.title = `${tab.dataset.year ?? ""} 年 ${month} 月 · ${count} 篇`;
 			});
 
 			counts.forEach((label, i) => {

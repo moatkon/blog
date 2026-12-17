@@ -16,7 +16,7 @@ const { prevPost, nextPost } = Astro.props;
 			<div class="flex flex-col gap-3 sm:flex-row sm:justify-between">
 				{prevPost ? (
 					<a
-						href={`/posts/${prevPost.id}/`}
+						rel="prev" href={`/posts/${prevPost.id}/`}
 						class="group flex flex-1 items-center gap-4 rounded-lg border border-zinc-200/60 bg-gradient-to-r from-zinc-50/80 to-zinc-50/40 p-5 hover:border-accent hover:from-accent/5 hover:to-accent/10 dark:border-zinc-700/60 dark:from-zinc-800/50 dark:to-zinc-800/20 dark:hover:border-accent dark:hover:from-accent/10 dark:hover:to-accent/5"
 					>
 						<div class="flex-1 min-w-0">
@@ -34,7 +34,7 @@ const { prevPost, nextPost } = Astro.props;
 
 				{nextPost ? (
 					<a
-						href={`/posts/${nextPost.id}/`}
+						rel="next" href={`/posts/${nextPost.id}/`}
 						class="group flex flex-1 items-center gap-4 rounded-lg border border-zinc-200/60 bg-gradient-to-l from-zinc-50/80 to-zinc-50/40 p-5  hover:border-accent hover:from-accent/5 hover:to-accent/10 dark:border-zinc-700/60 dark:from-zinc-800/50 dark:to-zinc-800/20 dark:hover:border-accent dark:hover:from-accent/10 dark:hover:to-accent/5"
 					>
 						<div class="flex-1 min-w-0 text-right">
@@ -117,30 +117,14 @@ const { prevPost, nextPost } = Astro.props;
 			return;
 		}
 
-		const prevLink = document.querySelector(
-			'nav[aria-label="文章导航"] a[href*="posts/"]:first-of-type',
-		) as HTMLAnchorElement;
-		const nextLink = document.querySelector(
-			'nav[aria-label="文章导航"] a[href*="posts/"]:last-of-type',
-		) as HTMLAnchorElement;
-
-		switch (e.key) {
-			case "ArrowLeft":
-				if (prevLink && prevLink.href.includes("posts/")) {
-					e.preventDefault();
-					prevLink.click();
-				}
-				break;
-			case "ArrowRight":
-				if (
-					nextLink &&
-					nextLink.href.includes("posts/") &&
-					nextLink !== prevLink
-				) {
-					e.preventDefault();
-					nextLink.click();
-				}
-				break;
+		if (document.querySelector("dialog[open]") || (e.target instanceof HTMLElement && e.target.isContentEditable)) return;
+		const direction = e.key === "ArrowLeft" ? "prev" : e.key === "ArrowRight" ? "next" : null;
+		if (direction) {
+			const link = document.querySelector<HTMLAnchorElement>(`nav[aria-label="文章导航"] a[rel="${direction}"]`);
+			if (link) {
+				e.preventDefault();
+				link.click();
+			}
 		}
 	});
 </script>
