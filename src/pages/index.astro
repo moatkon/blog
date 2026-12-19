@@ -26,7 +26,12 @@ const recent = (await getAllPosts()).filter(post => !post.data.draft).sort(colle
 				<a href="/rss.xml"><LineIcon name="rss" />RSS 订阅</a>
 			</nav>
 		</div>
-		<div class="coast" aria-hidden="true"></div>
+		<div class="coast">
+			<a class="naonao" href="/posts/2025/10/12/#闹闹" aria-label="读读边牧闹闹的故事">
+				<img src="/naonao.webp" alt="" width="480" height="480" />
+				<span aria-hidden="true">我是闹闹 →</span>
+			</a>
+		</div>
 	</section>
 	<div class="columns">
 		<section>
@@ -58,6 +63,7 @@ const recent = (await getAllPosts()).filter(post => !post.data.draft).sort(colle
 		margin-bottom: 2.6rem;
 	}
 	.coast {
+		position: relative;
 		width: 56%;
 		aspect-ratio: 5 / 2;
 		background: url("/coast.webp") center / contain no-repeat;
@@ -68,6 +74,32 @@ const recent = (await getAllPosts()).filter(post => !post.data.draft).sort(colle
 		background-image: url("/coast-dark.webp");
 		mix-blend-mode: normal;
 		filter: none;
+	}
+	.naonao {
+		position: absolute;
+		width: 24%;
+		left: 1%;
+		bottom: -3%;
+		border-radius: 35%;
+	}
+	.naonao span {
+		position: absolute;
+		bottom: 100%;
+		left: 60%;
+		padding: 0.25rem 0.65rem;
+		border-radius: 0.65rem 0.65rem 0.65rem 0.12rem;
+		background: var(--color-accent-2);
+		color: var(--color-global-bg);
+		font-size: 0.8rem;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		translate: 0 5px;
+		transition: opacity 180ms, translate 260ms var(--ease-out-cubic);
+	}
+	.naonao:is(:hover, :focus-visible) span {
+		opacity: 1;
+		translate: 0;
 	}
 	h1 {
 		font: bold clamp(2.35rem, 4.25vw, 3.6rem)/1.18 var(--font-display);
