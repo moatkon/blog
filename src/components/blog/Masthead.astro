@@ -22,7 +22,12 @@ const {
 				aria-label="放大查看封面图"
 				title="放大查看封面图"
 			>
-				<img src={`/${data.coverImage.src}`} alt={data.coverImage.alt} decoding="async" />
+				<img
+					src={`/${data.coverImage.src}`}
+					alt={data.coverImage.alt}
+					decoding="async"
+					fetchpriority="high"
+				/>
 			</button>
 			<div id="cover-preview" popover="auto">
 				<button
@@ -31,13 +36,18 @@ const {
 					popovertargetaction="hide"
 					aria-label="关闭封面预览"
 				>
-					<img src={`/${data.coverImage.src}`} alt={data.coverImage.alt} decoding="async" />
+					<img
+						src={`/${data.coverImage.src}`}
+						alt={data.coverImage.alt}
+						decoding="async"
+						loading="lazy"
+					/>
 				</button>
 			</div>
 		</>
 	)
 }
-<h1 data-pagefind-meta="title">
+<h1>
 	{data.draft && <span class="text-red-500">[草稿] </span>}{data.title}
 </h1>
 <div class="meta">
@@ -52,7 +62,7 @@ const {
 	}
 	{
 		data.tags.map((tag) => (
-			<a class="text-accent" data-pagefind-filter={`tag:${tag}`} href={`/tags/${tag}/`}>
+			<a class="text-accent" href={`/tags/${tag}/`}>
 				# {tag}
 			</a>
 		))

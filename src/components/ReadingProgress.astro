@@ -90,6 +90,7 @@
 		private article: HTMLElement | null = null;
 		private isVisible = false;
 		private ticking = false;
+		private articlePositions = { top: 0, height: 0 };
 
 		constructor() {
 			super();
@@ -105,9 +106,7 @@
 			this.progressContainer = document.getElementById(
 				"reading-progress-container",
 			);
-			this.article = document.querySelector(
-				"article[data-pagefind-body]",
-			);
+			this.article = document.querySelector("main article");
 
 			if (!this.progressBar || !this.progressContainer || !this.article) {
 				console.warn("Reading Progress: Required elements not found");
@@ -119,6 +118,24 @@
 		}
 
 		private bindScrollEvent() {
+			this.measure();
+			if ("ResizeObserver" in window && this.article) {
+				const observer = new ResizeObserver(() => {
+					this.measure();
+					this.updateProgress();
+				});
+				observer.observe(this.article);
+			} else {
+				window.addEventListener(
+					"resize",
+					() => {
+						this.measure();
+						this.updateProgress();
+					},
+					{ passive: true },
+				);
+			}
+
 			window.addEventListener(
 				"scroll",
 				() => {
@@ -137,6 +154,17 @@
 			this.updateProgress();
 		}
 
+		private measure() {
+			if (!this.article) return;
+			const scrollTop =
+				window.pageYOffset || document.documentElement.scrollTop;
+			const articleRect = this.article.getBoundingClientRect();
+			this.articlePositions = {
+				height: this.article.offsetHeight,
+				top: articleRect.top + scrollTop,
+			};
+		}
+
 		private updateProgress() {
 			if (!this.article || !this.progressBar || !this.progressContainer)
 				return;
@@ -145,10 +173,8 @@
 			const scrollTop =
 				window.pageYOffset || document.documentElement.scrollTop;
 
-			// Get article position relative to document
-			const articleRect = this.article.getBoundingClientRect();
-			const articleTop = articleRect.top + scrollTop;
-			const articleHeight = this.article.offsetHeight;
+			const articleTop = this.articlePositions.top;
+			const articleHeight = this.articlePositions.height;
 			const articleBottom = articleTop + articleHeight;
 
 			// Show progress bar when we start reading the article

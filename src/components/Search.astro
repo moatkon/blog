@@ -25,7 +25,7 @@
 		<div class="dialog-frame">
 			<div class="mb-4 flex items-center justify-between">
 				<strong>搜索文章</strong>
-				<button class="text-accent p-2 text-sm" data-close-modal>关闭</button>
+				<button class="text-accent min-h-11 p-2 text-sm" data-close-modal>关闭</button>
 			</div>
 			<input
 				type="search"
@@ -43,8 +43,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 2.5rem;
-		height: 2.5rem;
+		min-width: 2.75rem;
+		height: 2.75rem;
 		gap: 0.5rem;
 	}
 	kbd {
@@ -102,7 +102,7 @@
 	}
 </style>
 <script>
-	import type { SearchEntry } from "@/pages/search-index.json";
+	import type { SearchEntry, SearchMetaEntry } from "@/types";
 
 	// Match substrings directly so names and short Chinese phrases don't depend on word segmentation.
 	function resultsFor(entries: SearchEntry[], query: string) {
@@ -151,10 +151,47 @@
 			const shortcut = this.querySelector("kbd")!;
 			if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) shortcut.textContent = "Ctrl K";
 			open.setAttribute("aria-label", `搜索文章 ${shortcut.textContent}`);
-			let entries: SearchEntry[] | undefined;
+			let metaEntries: SearchEntry[] | undefined;
+			let fullEntries: SearchEntry[] | undefined;
+			let fullPromise: Promise<SearchEntry[]> | undefined;
+
+			function loadFullEntries() {
+				if (fullEntries) return Promise.resolve(fullEntries);
+				if (!fullPromise) {
+					fullPromise = fetch("/search-index.json")
+						.then((response) => {
+							if (!response.ok) throw new Error();
+							return response.json() as Promise<SearchEntry[]>;
+						})
+						.then((entries) => {
+							fullEntries = entries;
+							return entries;
+						})
+						.catch((error) => {
+							fullPromise = undefined;
+							throw error;
+						});
+				}
+				return fullPromise;
+			}
+
 			function refresh() {
-				if (!entries) return;
 				const query = input.value.trim();
+				if (query && !fullEntries) {
+					if (!metaEntries) return;
+					status.textContent = "正在加载文章内容…";
+					list.replaceChildren();
+					void loadFullEntries()
+						.then(() => {
+							if (dialog.open) refresh();
+						})
+						.catch(() => {
+							status.textContent = "搜索加载失败，请关闭后重试。";
+						});
+					return;
+				}
+				const entries = fullEntries ?? metaEntries;
+				if (!entries) return;
 				const results = resultsFor(entries, query);
 				status.textContent = !query
 					? "最近文章"
@@ -177,12 +214,16 @@
 				dialog.scrollTop = 0;
 				input.focus();
 				input.select();
-				if (entries) return;
+				if (metaEntries) {
+					refresh();
+					return;
+				}
 				status.textContent = "正在加载文章…";
 				try {
-					const response = await fetch("/search-index.json");
+					const response = await fetch("/search-meta.json");
 					if (!response.ok) throw new Error();
-					entries = await response.json();
+					const entries = (await response.json()) as SearchMetaEntry[];
+					metaEntries = entries.map((entry) => ({ ...entry, sections: [] }));
 					refresh();
 				} catch {
 					status.textContent = "搜索加载失败，请关闭后重试。";

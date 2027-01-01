@@ -36,136 +36,122 @@ const {
 import "@/styles/giscus.css";
 ---
 
-<section class="mt-16">
+<section
+	class="mt-16"
+	id="giscus-root"
+	data-repo={repo}
+	data-repo-id={repoId}
+	data-category={category}
+	data-category-id={categoryId}
+	data-mapping={mapping}
+	data-strict={strict}
+	data-reactions-enabled={reactionsEnabled}
+	data-emit-metadata={emitMetadata}
+	data-input-position={inputPosition}
+	data-theme={theme}
+	data-lang={lang}
+	data-loading={loading}
+>
 	<hr class="border-dashed mb-8" />
 	<h2 class="title mb-6 text-xl before:hidden">评论</h2>
-	<script
-		id="giscus-script"
-		is:inline
-		src="https://giscus.app/client.js"
-		data-repo={repo}
-		data-repo-id={repoId}
-		data-category={category}
-		data-category-id={categoryId}
-		data-mapping={mapping}
-		data-strict={strict}
-		data-reactions-enabled={reactionsEnabled}
-		data-emit-metadata={emitMetadata}
-		data-input-position={inputPosition}
-		data-theme={theme}
-		data-lang={lang}
-		data-loading={loading}
-		crossorigin="anonymous"
-		async></script>
 </section>
 
 <script is:inline>
-	// 在 Giscus 脚本加载之前就设置正确的主题
-	(function () {
-		// 获取当前主题
-		function getCurrentTheme() {
+	(() => {
+		const root = document.getElementById("giscus-root");
+		if (!root) return;
+
+		const currentTheme = () => {
 			const storedTheme =
 				typeof localStorage !== "undefined" &&
 				localStorage.getItem("theme");
-			const systemTheme = window.matchMedia(
-				"(prefers-color-scheme: dark)",
-			).matches
+			if (storedTheme) return storedTheme;
+			const attr = document.documentElement.getAttribute("data-theme");
+			if (attr) return attr;
+			return window.matchMedia("(prefers-color-scheme: dark)").matches
 				? "dark"
 				: "light";
-			return storedTheme || systemTheme;
-		}
+		};
 
-		// 设置 Giscus 脚本的主题属性
-		function setGiscusScriptTheme() {
-			const giscusScript = document.getElementById("giscus-script");
-			if (giscusScript) {
-				const currentTheme = getCurrentTheme();
-				const giscusTheme = currentTheme === "dark" ? "dark" : "light";
-				giscusScript.setAttribute("data-theme", giscusTheme);
-				return true;
-			}
-			return false;
-		}
+		const syncTheme = () => {
+			const theme = currentTheme() === "dark" ? "dark" : "light";
+			const script = document.getElementById("giscus-script");
+			if (script) script.setAttribute("data-theme", theme);
 
-		// 立即设置主题，如果脚本还没加载则等待
-		if (!setGiscusScriptTheme()) {
-			// 脚本还没加载，使用 MutationObserver 监听
-			const observer = new MutationObserver(function (mutations) {
-				mutations.forEach(function (mutation) {
-					mutation.addedNodes.forEach(function (node) {
-						if (
-							node.nodeType === 1 &&
-							node.id === "giscus-script"
-						) {
-							setGiscusScriptTheme();
-							observer.disconnect();
-						}
-					});
-				});
-			});
-			observer.observe(document.body, { childList: true, subtree: true });
-		}
-
-		// 主题同步功能
-		function updateGiscusTheme() {
 			const iframe = document.querySelector("iframe.giscus-frame");
-			if (!iframe) return;
-
-			const theme = document.documentElement.getAttribute("data-theme");
-			const giscusTheme = theme === "dark" ? "dark" : "light";
-
-			if (iframe.contentWindow) {
+			if (iframe?.contentWindow) {
 				iframe.contentWindow.postMessage(
-					{ giscus: { setConfig: { theme: giscusTheme } } },
+					{ giscus: { setConfig: { theme } } },
 					"https://giscus.app",
 				);
-				console.log("Updated Giscus theme to:", giscusTheme);
 			}
+		};
+
+		let loaded = false;
+		function loadGiscus() {
+			if (loaded) return;
+			loaded = true;
+
+			const data = root.dataset;
+			const script = document.createElement("script");
+			script.id = "giscus-script";
+			script.src = "https://giscus.app/client.js";
+			script.async = true;
+			script.crossOrigin = "anonymous";
+			const attributes = {
+				"data-repo": data.repo,
+				"data-repo-id": data.repoId,
+				"data-category": data.category,
+				"data-category-id": data.categoryId,
+				"data-mapping": data.mapping,
+				"data-strict": data.strict,
+				"data-reactions-enabled": data.reactionsEnabled,
+				"data-emit-metadata": data.emitMetadata,
+				"data-input-position": data.inputPosition,
+				"data-theme": currentTheme() === "dark" ? "dark" : "light",
+				"data-lang": data.lang,
+				"data-loading": data.loading,
+			};
+			for (const [name, value] of Object.entries(attributes)) {
+				if (value !== undefined) script.setAttribute(name, value);
+			}
+			root.append(script);
+		}
+
+		if ("IntersectionObserver" in window) {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					if (!entries.some((entry) => entry.isIntersecting)) return;
+					observer.disconnect();
+					loadGiscus();
+				},
+				{ rootMargin: "400px 0px" },
+			);
+			observer.observe(root);
+		} else {
+			loadGiscus();
 		}
 
 		// 监听主题变化事件
-		document.addEventListener("theme-change", function (e) {
-			console.log("Theme change detected:", e.detail.theme);
-			setTimeout(function () {
-				updateGiscusTheme();
-			}, 100);
+		document.addEventListener("theme-change", syncTheme);
+		document.addEventListener("astro:after-swap", () => {
+			setTimeout(syncTheme, 100);
 		});
-
-		// 监听 Astro 页面切换
-		document.addEventListener("astro:after-swap", function () {
-			setTimeout(function () {
-				setGiscusScriptTheme();
-				updateGiscusTheme();
-			}, 100);
-		});
-
-		// 页面加载完成后的处理
-		if (document.readyState === "loading") {
-			document.addEventListener("DOMContentLoaded", function () {
-				setTimeout(updateGiscusTheme, 1000);
-			});
-		} else {
-			setTimeout(updateGiscusTheme, 1000);
-		}
 
 		// 监听 Giscus 加载完成
-		window.addEventListener("message", function (event) {
+		window.addEventListener("message", (event) => {
 			if (event.origin !== "https://giscus.app") return;
-			if (event.data.giscus && event.data.giscus.discussion) {
-				console.log("Giscus loaded, syncing theme");
-				setTimeout(updateGiscusTheme, 100);
+			if (event.data?.giscus?.discussion) {
+				setTimeout(syncTheme, 100);
 			}
 		});
 
 		// 监听系统主题变化
 		window
 			.matchMedia("(prefers-color-scheme: dark)")
-			.addEventListener("change", function () {
+			.addEventListener("change", () => {
 				if (!localStorage.getItem("theme")) {
-					setTimeout(function () {
-						setGiscusScriptTheme();
-						updateGiscusTheme();
-					}, 100);
+					setTimeout(syncTheme, 100);
 				}
 			});
 	})();

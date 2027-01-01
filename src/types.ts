@@ -33,11 +33,30 @@ export interface PaginationLink {
 	url: string;
 }
 
+export interface SearchSection {
+	text: string;
+	anchor: string;
+}
+
+export interface SearchEntry {
+	title: string;
+	url: string;
+	tags: string[];
+	sections: SearchSection[];
+}
+
+export interface SearchMetaEntry {
+	title: string;
+	url: string;
+	tags: string[];
+}
+
 export interface SiteMeta {
 	articleDate?: string | undefined;
 	description?: string | undefined;
 	noindex?: boolean | undefined;
 	ogImage?: string | undefined;
+	tags?: string[] | undefined;
 	title: string;
 	updatedDate?: string | undefined;
 }

@@ -1,5 +1,7 @@
 /* would like to ignore ./src/pages/og-image/[slug].png.ts */
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+/* Only scan the Astro blog source; cms/ is a separate app with its own Tailwind build. */
+@source "../";
 @import "./motion.css";
 /* config for tailwindcss-typography plugin */
 @config "../../tailwind.config.ts";
@@ -254,6 +256,10 @@ main.shell:not(:has(.columns, .stats-page)) {
 		padding: 2rem 0 0;
 		border-left: 0;
 		border-top: 1px solid var(--line);
+	}
+	.chips a,
+	.sidebar ol a {
+		min-height: 2.75rem;
 	}
 }
 @media (max-width: 640px) {

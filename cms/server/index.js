@@ -5,7 +5,6 @@ import fs from 'fs-extra';
 import { fileURLToPath } from 'url';
 import { CMS_PORT, CONTENT_PATHS } from './config.js';
 import postsRouter from './routes/posts.js';
-import notesRouter from './routes/notes.js';
 import tagsRouter from './routes/tags.js';
 import assetsRouter from './routes/assets.js';
 
@@ -48,7 +47,6 @@ app.use(
 );
 
 app.use('/api/posts', postsRouter);
-app.use('/api/notes', notesRouter);
 app.use('/api/tags', tagsRouter);
 app.use('/api/assets', assetsRouter);
 

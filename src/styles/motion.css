@@ -110,18 +110,18 @@
 		}
 	}
 
-	#main-header button,
 	.tools button,
-	.chips a {
+	.chips a,
+	#main-header button {
 		transition:
 			scale 220ms var(--settle),
 			translate 250ms var(--settle),
 			background-color 180ms,
 			color 180ms;
 	}
-	#main-header button:active,
 	.tools button:enabled:active,
-	.chips a:active {
+	.chips a:active,
+	#main-header button:active {
 		scale: 0.94;
 		transition-duration: 90ms;
 	}

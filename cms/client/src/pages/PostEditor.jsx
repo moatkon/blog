@@ -557,7 +557,6 @@ const PostEditor = () => {
       <PreviewModal
         isOpen={showPreview}
         onClose={() => setShowPreview(false)}
-        type="post"
         data={{ ...formData, id: currentId }}
       />
 
@@ -567,7 +566,6 @@ const PostEditor = () => {
         onRename={handleRename}
         currentPath={currentId}
         title={formData.title}
-        type="post"
       />
 
       <ConfirmDialog

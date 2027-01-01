@@ -48,23 +48,18 @@ cms/
 - **置顶功能**: 重要文章可设置置顶
 - **搜索过滤**: 按标题、描述、状态快速筛选
 
-### 2. Notes管理
-- **简洁界面**: 专注于快速记录想法
-- **时间排序**: 按发布时间自动排序
-- **Markdown支持**: 完整的markdown编辑和预览
-
-### 3. Tags管理
+### 2. Tags管理
 - **可视化管理**: 卡片式展示所有标签
 - **详细描述**: 支持标签的详细说明
 - **自动关联**: 在Posts中可直接使用已创建的标签
 
-### 4. 静态资源管理
+### 3. 静态资源管理
 - **拖拽上传**: 支持多文件拖拽上传
 - **文件夹管理**: 创建和管理目录结构
 - **预览功能**: 图片和文本文件在线预览
 - **文件操作**: 删除、重命名等基本操作
 
-### 5. 内容预览
+### 4. 内容预览
 - **实时预览**: 编辑时实时查看markdown渲染效果
 - **双栏模式**: 编辑和预览并排显示
 - **语法高亮**: 代码块语法高亮显示
@@ -74,10 +69,6 @@ cms/
 ### Posts
 - 路径: `src/content/post/YYYY/MM/DD/index.md`
 - 特点: 按日期分层组织，支持草稿状态
-
-### Notes  
-- 路径: `src/content/note/YYYY/MM-DD.md`
-- 特点: 按年份分组，文件名包含月日
 
 ### Tags
 - 路径: `src/content/tag/标签名.md`
@@ -94,7 +85,6 @@ cms/
 export const BLOG_ROOT = path.resolve(__dirname, '../../');
 export const CONTENT_PATHS = {
   posts: path.join(BLOG_ROOT, 'src/content/post'),
-  notes: path.join(BLOG_ROOT, 'src/content/note'),
   tags: path.join(BLOG_ROOT, 'src/content/tag'),
   assets: path.join(BLOG_ROOT, 'public')
 };
@@ -102,7 +92,6 @@ export const CONTENT_PATHS = {
 
 ### 默认Frontmatter模板
 - **Posts**: 包含title, description, publishDate, draft, tags, pinned等字段
-- **Notes**: 包含title, description, publishDate等字段  
 - **Tags**: 包含title, description等字段
 
 ## 🚀 部署和使用
@@ -125,10 +114,9 @@ node test-cms.js  # 运行功能测试
 
 ## 📊 测试结果
 
-✅ 所有8项核心功能测试通过：
+✅ 所有6项核心功能测试通过：
 - 服务器连接
 - Posts CRUD操作
-- Notes CRUD操作  
 - Tags CRUD操作
 - 静态资源管理
 

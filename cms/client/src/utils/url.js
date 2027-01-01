@@ -26,8 +26,3 @@ export function getPostPreviewUrl(id) {
   const slug = String(id || '').replace(/\.(md|mdx)$/i, '')
   return `${BLOG_DEV_URL}/posts/${slug}/`
 }
-
-export function getNotePreviewUrl(id) {
-  const slug = String(id || '').replace(/\.(md|mdx)$/i, '')
-  return `${BLOG_DEV_URL}/notes/${slug}/`
-}

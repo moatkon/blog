@@ -421,7 +421,6 @@ const Posts = () => {
       <PreviewModal
         isOpen={Boolean(previewPost)}
         onClose={() => setPreviewPost(null)}
-        type="post"
         data={previewPost}
       />
 

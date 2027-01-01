@@ -18,11 +18,6 @@ const TEST_DATA = {
     tags: ['测试', 'CMS'],
     pinned: false
   },
-  note: {
-    title: 'CMS测试笔记',
-    description: '这是一个测试笔记',
-    body: '这是通过CMS创建的测试笔记。'
-  },
   tag: {
     name: 'cms-test',
     title: 'CMS测试',
@@ -92,21 +87,6 @@ async function runTests() {
   
   await test('创建Post', async () => {
     const result = await testAPI('/posts', 'POST', TEST_DATA.post);
-    if (!result.success) {
-      throw new Error(result.error);
-    }
-  });
-  
-  // 测试Notes API
-  await test('获取Notes列表', async () => {
-    const result = await testAPI('/notes');
-    if (!result.success) {
-      throw new Error(result.error);
-    }
-  });
-  
-  await test('创建Note', async () => {
-    const result = await testAPI('/notes', 'POST', TEST_DATA.note);
     if (!result.success) {
       throw new Error(result.error);
     }

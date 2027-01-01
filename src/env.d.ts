@@ -1,9 +1,3 @@
-declare module "@pagefind/default-ui" {
-	declare class PagefindUI {
-		constructor(arg: unknown);
-	}
-}
-
 declare module "markdown-it" {
 	export default class MarkdownIt {
 		constructor(options?: {
