@@ -1,6 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { defineCollection, z } from "astro:content";
 import { glob, type Loader, type LoaderContext } from "astro/loaders";
 
@@ -36,37 +33,6 @@ function globWithoutDrafts(options: Parameters<typeof glob>[0]): Loader {
 	};
 }
 
-function hasMarkdownFiles(base: string | URL | undefined): boolean {
-	const dir = base instanceof URL ? fileURLToPath(base) : path.resolve(process.cwd(), base ?? ".");
-	try {
-		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-			if (entry.isDirectory()) {
-				if (hasMarkdownFiles(path.join(dir, entry.name))) return true;
-			} else if (/\.(md|mdx)$/i.test(entry.name)) {
-				return true;
-			}
-		}
-	} catch {
-		return false;
-	}
-	return false;
-}
-
-/** Keep optional collections (for example notes that are currently empty) without the loader warning. */
-function globIfPresent(options: Parameters<typeof glob>[0]): Loader {
-	const inner = glob(options);
-	return {
-		name: `${inner.name}-if-present`,
-		async load(context: LoaderContext) {
-			if (!hasMarkdownFiles(options.base)) {
-				for (const id of context.store.keys()) context.store.delete(id);
-				return;
-			}
-			await inner.load(context);
-		},
-	};
-}
-
 const post = defineCollection({
 	loader: globWithoutDrafts({ base: "./src/content/post", pattern: "**/*.{md,mdx}" }),
 	schema: baseSchema.extend({
@@ -92,18 +58,6 @@ const post = defineCollection({
 	}),
 });
 
-const note = defineCollection({
-	loader: globIfPresent({ base: "./src/content/note", pattern: "**/*.{md,mdx}" }),
-	schema: baseSchema.extend({
-		description: z.string().optional(),
-		draft: z.boolean().default(false),
-		publishDate: z
-			.string()
-			.datetime({ offset: true }) // Ensures ISO 8601 format with offsets allowed (e.g. "2024-01-01T00:00:00Z" and "2024-01-01T00:00:00+02:00")
-			.transform((val) => new Date(val)),
-	}),
-});
-
 const tag = defineCollection({
 	loader: glob({ base: "./src/content/tag", pattern: "**/*.{md,mdx}" }),
 	schema: z.object({
@@ -112,4 +66,4 @@ const tag = defineCollection({
 	}),
 });
 
-export const collections = { post, note, tag };
+export const collections = { post, tag };

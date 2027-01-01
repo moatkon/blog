@@ -7,18 +7,6 @@ export async function getAllPosts(): Promise<CollectionEntry<"post">[]> {
 	});
 }
 
-const noteFiles = import.meta.glob("/src/content/note/**/*.{md,mdx}");
-
-/** Get all notes (filter out drafts). Skip the collection entirely while it is empty. */
-export async function getAllNotes(): Promise<CollectionEntry<"note">[]> {
-	if (Object.keys(noteFiles).length === 0) {
-		return [];
-	}
-	return await getCollection("note", ({ data }) => {
-		return import.meta.env.PROD ? !data.draft : true;
-	});
-}
-
 /** Get tag metadata by tag name */
 export async function getTagMeta(tag: string): Promise<CollectionEntry<"tag"> | undefined> {
 	const tagEntries = await getCollection("tag", (entry) => {
@@ -134,20 +122,6 @@ export interface BlogStats {
 	postsThisMonth: number;
 	longestPost: { title: string; words: number; id: string } | null;
 	shortestPost: { title: string; words: number; id: string } | null;
-	// Note statistics
-	totalNotes: number;
-	totalNotesWords: number;
-	totalNotesReadingTime: number; // in minutes
-	averageWordsPerNote: number;
-	averageReadingTimePerNote: number; // in minutes
-	notesByYear: Record<string, number>;
-	notesByMonth: Record<string, number>;
-	firstNoteDate: Date | null;
-	lastNoteDate: Date | null;
-	notesThisYear: number;
-	notesThisMonth: number;
-	longestNote: { title: string; words: number; id: string } | null;
-	shortestNote: { title: string; words: number; id: string } | null;
 }
 
 export interface MonthlyStats {
@@ -163,11 +137,7 @@ export async function getBlogStats(): Promise<BlogStats> {
 	const allPosts = await getCollection("post");
 	const posts = allPosts.filter(({ data }) => !data.draft);
 
-	// Get all notes but filter out drafts for statistics (regardless of environment)
-	const allNotes = await getAllNotes();
-	const notes = allNotes.filter(({ data }) => !data.draft);
-
-	if (posts.length === 0 && notes.length === 0) {
+	if (posts.length === 0) {
 		return {
 			totalPosts: 0,
 			totalWords: 0,
@@ -183,20 +153,6 @@ export async function getBlogStats(): Promise<BlogStats> {
 			postsThisMonth: 0,
 			longestPost: null,
 			shortestPost: null,
-			// Note statistics
-			totalNotes: 0,
-			totalNotesWords: 0,
-			totalNotesReadingTime: 0,
-			averageWordsPerNote: 0,
-			averageReadingTimePerNote: 0,
-			notesByYear: {},
-			notesByMonth: {},
-			firstNoteDate: null,
-			lastNoteDate: null,
-			notesThisYear: 0,
-			notesThisMonth: 0,
-			longestNote: null,
-			shortestNote: null,
 		};
 	}
 
@@ -286,85 +242,6 @@ export async function getBlogStats(): Promise<BlogStats> {
 		id: shortestPostItem.post.id,
 	} : null;
 
-	// Calculate note statistics - direct character counting
-	const notesWithStats = await Promise.all(
-		notes.map(async (note) => {
-			// Get the raw markdown content (excluding frontmatter)
-			const { body } = note;
-			const content = body || '';
-
-			// Remove markdown syntax and count actual characters
-			const cleanContent = content
-				.replace(/```[\s\S]*?```/g, '') // Remove code blocks
-				.replace(/`[^`]*`/g, '') // Remove inline code
-				.replace(/!\[.*?\]\(.*?\)/g, '') // Remove images
-				.replace(/\[.*?\]\(.*?\)/g, '') // Remove links
-				.replace(/[#*_~`]/g, '') // Remove markdown formatting
-				.replace(/\s+/g, ' ') // Normalize whitespace
-				.trim();
-
-			// Count actual characters (works well for Chinese content)
-			const actualWords = cleanContent.length;
-			// For reading time: assume 300 characters per minute for Chinese content
-			const actualReadingMinutes = Math.max(Math.round(actualWords / 300), 1);
-
-			return {
-				note,
-				words: actualWords,
-				readingTime: actualReadingMinutes,
-			};
-		})
-	);
-
-	// Note basic statistics
-	const totalNotes = notes.length;
-	const totalNotesWords = notesWithStats.reduce((sum, { words }) => sum + words, 0);
-	const totalNotesReadingTime = notesWithStats.reduce((sum, { readingTime }) => sum + readingTime, 0);
-	const averageWordsPerNote = totalNotes > 0 ? totalNotesWords / totalNotes : 0;
-	const averageReadingTimePerNote = totalNotes > 0 ? totalNotesReadingTime / totalNotes : 0;
-
-	// Note date-based statistics
-	const sortedNotes = notes.sort((a, b) => a.data.publishDate.getTime() - b.data.publishDate.getTime());
-	const firstNoteDate = sortedNotes[0]?.data.publishDate || null;
-	const lastNoteDate = sortedNotes[sortedNotes.length - 1]?.data.publishDate || null;
-
-	// Current year and month note statistics
-	const notesThisYear = notes.filter(note => note.data.publishDate.getFullYear() === currentYear).length;
-	const notesThisMonth = notes.filter(note => {
-		const noteDate = note.data.publishDate;
-		return noteDate.getFullYear() === currentYear && noteDate.getMonth() === currentMonth;
-	}).length;
-
-	// Notes by year
-	const notesByYear = notes.reduce<Record<string, number>>((acc, note) => {
-		const year = note.data.publishDate.getFullYear().toString();
-		acc[year] = (acc[year] || 0) + 1;
-		return acc;
-	}, {});
-
-	// Notes by month (format: "YYYY-MM")
-	const notesByMonth = notes.reduce<Record<string, number>>((acc, note) => {
-		const date = note.data.publishDate;
-		const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-		acc[monthKey] = (acc[monthKey] || 0) + 1;
-		return acc;
-	}, {});
-
-	// Longest and shortest notes
-	const sortedNotesByWords = notesWithStats.sort((a, b) => b.words - a.words);
-	const longestNote = sortedNotesByWords[0] ? {
-		title: sortedNotesByWords[0].note.data.title,
-		words: sortedNotesByWords[0].words,
-		id: sortedNotesByWords[0].note.id,
-	} : null;
-
-	const shortestNoteItem = sortedNotesByWords[sortedNotesByWords.length - 1];
-	const shortestNote = shortestNoteItem ? {
-		title: shortestNoteItem.note.data.title,
-		words: shortestNoteItem.words,
-		id: shortestNoteItem.note.id,
-	} : null;
-
 	return {
 		totalPosts,
 		totalWords,
@@ -380,20 +257,6 @@ export async function getBlogStats(): Promise<BlogStats> {
 		postsThisMonth,
 		longestPost,
 		shortestPost,
-		// Note statistics
-		totalNotes,
-		totalNotesWords,
-		totalNotesReadingTime,
-		averageWordsPerNote: Math.round(averageWordsPerNote),
-		averageReadingTimePerNote: Math.round(averageReadingTimePerNote * 10) / 10, // Round to 1 decimal
-		notesByYear,
-		notesByMonth,
-		firstNoteDate,
-		lastNoteDate,
-		notesThisYear,
-		notesThisMonth,
-		longestNote,
-		shortestNote,
 	};
 }
 

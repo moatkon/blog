@@ -33,8 +33,6 @@ export default defineConfig({
 		expressiveCode(expressiveCodeOptions),
 		icon(),
 		sitemap({
-			// Notes are disabled; old note URLs are redirected to posts.
-			filter: (page) => !page.includes("/notes/"),
 			serialize(item) {
 				const lastmod = postLastmods.get(new URL(item.url).pathname);
 				return lastmod ? { ...item, lastmod } : item;
