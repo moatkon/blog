@@ -257,6 +257,10 @@ main.shell:not(:has(.columns, .stats-page)) {
 		border-left: 0;
 		border-top: 1px solid var(--line);
 	}
+	.chips a,
+	.sidebar ol a {
+		min-height: 2.75rem;
+	}
 }
 @media (max-width: 640px) {
 	main.shell {

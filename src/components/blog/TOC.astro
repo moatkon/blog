@@ -49,6 +49,13 @@ const toc = generateToc(Astro.props.headings);
 		color: var(--color-accent);
 		font-weight: 600;
 	}
+	@media (max-width: 640px) {
+		nav :global(a) {
+			display: flex;
+			align-items: center;
+			min-height: 2.75rem;
+		}
+	}
 	@media (min-width: 1150px) {
 		.toc {
 			position: sticky;
