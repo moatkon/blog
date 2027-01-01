@@ -19,6 +19,9 @@ import { remarkGithubCard } from "./src/plugins/remark-github-card";
 import { remarkPostMetadata } from "./src/plugins/remark-reading-time";
 import { rehypeContentImages } from "./src/plugins/rehype-content-images";
 import { expressiveCodeOptions, siteConfig } from "./src/site.config";
+import { getPostLastmods } from "./src/utils/sitemap-lastmod";
+
+const postLastmods = getPostLastmods();
 
 // https://astro.build/config
 export default defineConfig({
@@ -32,6 +35,10 @@ export default defineConfig({
 		sitemap({
 			// Notes are disabled; old note URLs are redirected to posts.
 			filter: (page) => !page.includes("/notes/"),
+			serialize(item) {
+				const lastmod = postLastmods.get(new URL(item.url).pathname);
+				return lastmod ? { ...item, lastmod } : item;
+			},
 		}),
 		mdx(),
 		robotsTxt(),
