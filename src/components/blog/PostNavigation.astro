@@ -104,20 +104,25 @@ const { prevPost, nextPost } = Astro.props;
 <script>
 	// 键盘导航支持
 	document.addEventListener("keydown", (e) => {
-		// 确保用户不在输入框中
+		// 确保没有修饰键被按下
+		if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) {
+			return;
+		}
+
+		// 确保用户不在输入框、可滚动区域或交互控件中
+		const target = e.target;
 		if (
-			e.target instanceof HTMLInputElement ||
-			e.target instanceof HTMLTextAreaElement
+			target instanceof HTMLInputElement ||
+			target instanceof HTMLTextAreaElement ||
+			target instanceof HTMLSelectElement ||
+			(target instanceof HTMLElement &&
+				(target.isContentEditable ||
+					target.closest("pre, .expressive-code, .toc, summary, [role='tab']")))
 		) {
 			return;
 		}
 
-		// 确保没有修饰键被按下
-		if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) {
-			return;
-		}
-
-		if (document.querySelector("dialog[open]") || (e.target instanceof HTMLElement && e.target.isContentEditable)) return;
+		if (document.querySelector("dialog[open]")) return;
 		const direction = e.key === "ArrowLeft" ? "prev" : e.key === "ArrowRight" ? "next" : null;
 		if (direction) {
 			const link = document.querySelector<HTMLAnchorElement>(`nav[aria-label="文章导航"] a[rel="${direction}"]`);

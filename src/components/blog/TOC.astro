@@ -74,12 +74,17 @@ const toc = generateToc(Astro.props.headings);
 		};
 		sync();
 		wide.addEventListener("change", sync);
-		const items = Array.from(toc.querySelectorAll("a"), (link) => ({
-			link,
-			target: document.getElementById(link.getAttribute("href")!.slice(1)),
-		})).reverse();
+		const nav = toc.querySelector("nav");
+		const items = Array.from(toc.querySelectorAll("a"), (link) => {
+			const href = link.getAttribute("href") ?? "";
+			return {
+				link,
+				target: document.getElementById(href.replace(/^#/, "")),
+			};
+		}).reverse();
 		let active: HTMLAnchorElement | undefined;
 		const update = () => {
+			if (!toc.open) return;
 			const current = items.find(
 				({ target }) => target && target.getBoundingClientRect().top < innerHeight * 0.3,
 			)?.link;
@@ -87,14 +92,23 @@ const toc = generateToc(Astro.props.headings);
 			active?.removeAttribute("aria-current");
 			active = current;
 			active?.setAttribute("aria-current", "location");
-			const nav = toc.querySelector("nav");
-			if (active && nav && wide.matches && toc.open) {
+			if (active && nav && wide.matches) {
 				const offset = active.getBoundingClientRect().top - nav.getBoundingClientRect().top;
 				if (offset < 0 || offset + active.offsetHeight > nav.clientHeight)
 					nav.scrollTop += offset - nav.clientHeight / 2;
 			}
 		};
-		window.addEventListener("scroll", update, { passive: true });
-		update();
+		let frame = 0;
+		const scheduleUpdate = () => {
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				update();
+			});
+		};
+		window.addEventListener("scroll", scheduleUpdate, { passive: true });
+		window.addEventListener("resize", scheduleUpdate);
+		toc.addEventListener("toggle", scheduleUpdate);
+		scheduleUpdate();
 	}
 </script>
