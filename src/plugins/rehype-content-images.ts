@@ -1,7 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Element, Root } from "hast";
-import sharp from "sharp";
 import { visit } from "unist-util-visit";
 
 const publicDir = fileURLToPath(new URL("../../public/", import.meta.url));
@@ -15,6 +14,7 @@ async function readDimensions(src: string) {
 		const cleanPath = decodeURIComponent(src.split(/[?#]/)[0] ?? "").replace(/^\/+/, "");
 		const filePath = path.resolve(publicDir, cleanPath);
 		if (cleanPath && filePath.startsWith(publicDir)) {
+			const { default: sharp } = await import("sharp");
 			const metadata = await sharp(filePath).metadata();
 			if (metadata.width && metadata.height) {
 				dimensions = { height: metadata.height, width: metadata.width };

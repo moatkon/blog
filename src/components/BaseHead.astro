@@ -75,7 +75,11 @@ const structuredData = JSON.stringify(
 {noindex && <meta content="noindex, nofollow" name="robots" />}
 
 {/* Icons */}
-<link href="/moatkon-icon.png" rel="icon" type="image/png" />
+{
+	!import.meta.env.PROD && (
+		<link href="/moatkon-icon.png" rel="icon" type="image/png" />
+	)
+}
 <link
 	href="/apple-touch-icon.png"
 	rel="apple-touch-icon"
