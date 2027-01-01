@@ -38,7 +38,8 @@ export function rehypeContentImages() {
 
 		await Promise.all(
 			images.map(async (node) => {
-				const properties = (node.properties ??= {});
+				const properties = node.properties ?? {};
+				node.properties = properties;
 				if (!properties.loading) properties.loading = "lazy";
 				if (!properties.decoding) properties.decoding = "async";
 				if (properties.width !== undefined || properties.height !== undefined) return;

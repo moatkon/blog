@@ -1,5 +1,5 @@
 import type { Root } from "mdast";
-import { toString } from "mdast-util-to-string";
+import { toString as mdastToString } from "mdast-util-to-string";
 import getReadingTime from "reading-time";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
@@ -10,7 +10,7 @@ export function remarkPostMetadata() {
 		// The page title is h1. Close gaps in Markdown heading levels without changing anchor text.
 		const levels: number[] = [];
 		visit(tree, "heading", (heading) => {
-			while (levels.length && levels[levels.length - 1]! >= heading.depth) levels.pop();
+			while (levels.length && (levels[levels.length - 1] ?? 0) >= heading.depth) levels.pop();
 			levels.push(heading.depth);
 			heading.depth = Math.min(levels.length + 1, 6) as typeof heading.depth;
 		});
@@ -25,12 +25,12 @@ export function remarkPostMetadata() {
 				node.type !== "code"
 			)
 				return;
-			const text = toString(node, { includeImageAlt: false, includeHtml: false })
+			const text = mdastToString(node, { includeImageAlt: false, includeHtml: false })
 				.replace(/\s+/g, " ")
 				.trim();
 			if (!text) return;
 			if (node.type === "paragraph") paragraphs.push(text);
-			sections[sections.length - 1] += text + " ";
+			sections[sections.length - 1] += `${text} `;
 		});
 		const minutes = getReadingTime(sections.join(" ")).minutes;
 		frontmatter.readingTime = `${Math.max(1, Math.ceil(minutes))} 分钟`;
