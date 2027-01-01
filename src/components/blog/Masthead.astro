@@ -22,7 +22,12 @@ const {
 				aria-label="放大查看封面图"
 				title="放大查看封面图"
 			>
-				<img src={`/${data.coverImage.src}`} alt={data.coverImage.alt} decoding="async" />
+				<img
+					src={`/${data.coverImage.src}`}
+					alt={data.coverImage.alt}
+					decoding="async"
+					fetchpriority="high"
+				/>
 			</button>
 			<div id="cover-preview" popover="auto">
 				<button
@@ -31,7 +36,12 @@ const {
 					popovertargetaction="hide"
 					aria-label="关闭封面预览"
 				>
-					<img src={`/${data.coverImage.src}`} alt={data.coverImage.alt} decoding="async" />
+					<img
+						src={`/${data.coverImage.src}`}
+						alt={data.coverImage.alt}
+						decoding="async"
+						loading="lazy"
+					/>
 				</button>
 			</div>
 		</>
