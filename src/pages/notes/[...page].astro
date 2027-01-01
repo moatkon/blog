@@ -12,6 +12,8 @@ import { Icon } from "astro-icon/components";
 export const getStaticPaths = (async ({ paginate }) => {
 	const MAX_NOTES_PER_PAGE = 10;
 	const allNotes = await getAllNotes();
+	// Keep notes support for the CMS, but do not emit an empty /notes/ listing.
+	if (allNotes.length === 0) return [];
 	return paginate(allNotes.sort(collectionDateSort), { pageSize: MAX_NOTES_PER_PAGE });
 }) satisfies GetStaticPaths;
 

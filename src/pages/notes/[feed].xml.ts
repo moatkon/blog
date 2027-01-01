@@ -1,3 +1,5 @@
+import type { APIContext, GetStaticPaths } from "astro";
+import type { CollectionEntry } from "astro:content";
 import rss from "@astrojs/rss";
 import MarkdownIt from "markdown-it";
 import { getAllNotes } from "@/data/post";
@@ -5,10 +7,16 @@ import { siteConfig } from "@/site.config";
 
 const parser = new MarkdownIt();
 
-export const GET = async () => {
+export const getStaticPaths = (async () => {
 	const notes = (await getAllNotes()).sort(
 		(a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime(),
 	);
+	if (notes.length === 0) return [];
+	return [{ params: { feed: "rss" }, props: { notes } }];
+}) satisfies GetStaticPaths;
+
+export async function GET({ props }: APIContext) {
+	const { notes } = props as { notes: CollectionEntry<"note">[] };
 
 	return rss({
 		title: `${siteConfig.title} - Notes`,
@@ -23,4 +31,4 @@ export const GET = async () => {
 			content: parser.render(note.body || ""),
 		})),
 	});
-};
+}
