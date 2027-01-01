@@ -38,6 +38,7 @@ export interface SiteMeta {
 	description?: string | undefined;
 	noindex?: boolean | undefined;
 	ogImage?: string | undefined;
+	tags?: string[] | undefined;
 	title: string;
 	updatedDate?: string | undefined;
 }

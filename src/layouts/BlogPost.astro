@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { ogImage, title, description, updatedDate, publishDate } = post.data;
+const { ogImage, title, description, updatedDate, publishDate, tags } = post.data;
 const socialImage = ogImage ?? `/og-image/${post.id}.png`;
 const publishedDate = publishDate.toISOString();
 const modifiedDate = updatedDate?.toISOString();
@@ -36,6 +36,7 @@ const { prevPost, nextPost } = getAdjacentPosts(post, allPosts);
 		articleDate: publishedDate,
 		description: metaDescription,
 		ogImage: socialImage,
+		tags,
 		title,
 		updatedDate: modifiedDate,
 	}}

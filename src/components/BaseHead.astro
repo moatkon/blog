@@ -11,6 +11,7 @@ const {
 	description,
 	noindex = false,
 	ogImage,
+	tags,
 	title,
 	updatedDate,
 } = Astro.props;
@@ -26,25 +27,36 @@ const socialImageURL = new URL(
 	Astro.url,
 ).href;
 const publisherLogoURL = new URL("/moatkon-icon.png", Astro.site).href;
-const structuredData = articleDate
-	? JSON.stringify({
-			"@context": "https://schema.org",
-			"@type": "BlogPosting",
-			headline: title,
-			description,
-			image: socialImageURL,
-			datePublished: articleDate,
-			dateModified: updatedDate ?? articleDate,
-			inLanguage: siteConfig.lang,
-			author: { "@type": "Person", name: siteConfig.author },
-			publisher: {
-				"@type": "Organization",
+const structuredData = JSON.stringify(
+	articleDate
+		? {
+				"@context": "https://schema.org",
+				"@type": "BlogPosting",
+				headline: title,
+				description,
+				image: socialImageURL,
+				datePublished: articleDate,
+				dateModified: updatedDate ?? articleDate,
+				inLanguage: siteConfig.lang,
+				keywords: tags?.length ? tags.join(",") : undefined,
+				author: { "@type": "Person", name: siteConfig.author },
+				publisher: {
+					"@type": "Organization",
+					name: siteConfig.title,
+					logo: { "@type": "ImageObject", url: publisherLogoURL },
+				},
+				mainEntityOfPage: { "@type": "WebPage", "@id": canonicalURL.href },
+			}
+		: {
+				"@context": "https://schema.org",
+				"@type": "WebSite",
 				name: siteConfig.title,
-				logo: { "@type": "ImageObject", url: publisherLogoURL },
+				url: siteConfig.url,
+				description: description ?? siteConfig.description,
+				inLanguage: siteConfig.lang,
+				publisher: { "@type": "Person", name: siteConfig.author },
 			},
-			mainEntityOfPage: { "@type": "WebPage", "@id": canonicalURL.href },
-		}).replace(/</g, "\\u003c")
-	: null;
+).replace(/</g, "\\u003c");
 ---
 
 <meta charset="utf-8" />
@@ -113,6 +125,9 @@ const structuredData = articleDate
 			{updatedDate && (
 				<meta content={updatedDate} property="article:modified_time" />
 			)}
+			{tags?.map((tag) => (
+				<meta content={tag} property="article:tag" />
+			))}
 		</>
 	)
 }
@@ -129,7 +144,12 @@ const structuredData = articleDate
 <link href="/sitemap-index.xml" rel="sitemap" />
 
 {/* RSS auto-discovery */}
-<link href="/rss.xml" title="Blog" rel="alternate" type="application/rss+xml" />
+<link
+	href="/rss.xml"
+	title={siteConfig.title}
+	rel="alternate"
+	type="application/rss+xml"
+/>
 
 {/* Webmentions */}
 {
@@ -144,11 +164,4 @@ const structuredData = articleDate
 }
 
 <meta content={Astro.generator} name="generator" />
-{
-	structuredData && (
-		<script
-			is:inline type="application/ld+json"
-			set:html={structuredData}
-		/>
-	)
-}
+<script is:inline type="application/ld+json" set:html={structuredData} />

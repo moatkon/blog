@@ -34,7 +34,7 @@ const title = tagMeta?.data.title ?? `# ${tag}`;
 const description = tagMeta?.data.description;
 ---
 
-<PageLayout meta={{ title, description }}>
+<PageLayout meta={{ title, description: description ?? `浏览 ${tag} 标签下的全部文章。` }}>
 	<a class="more mb-6" href="/tags/">← 文章标签</a>
 	<h1 class="title mb-5">
 		{title}
