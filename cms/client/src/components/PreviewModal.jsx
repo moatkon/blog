@@ -3,9 +3,9 @@ import { ExternalLink, X } from 'lucide-react'
 import MarkdownPreview from './MarkdownPreview'
 import { assetsAPI } from '../services/api'
 import { formatDate } from '../utils/date'
-import { getNotePreviewUrl, getPostPreviewUrl } from '../utils/url'
+import { getPostPreviewUrl } from '../utils/url'
 
-const PreviewModal = ({ isOpen, onClose, title, content, type = 'post', data }) => {
+const PreviewModal = ({ isOpen, onClose, title, content, data }) => {
   useEffect(() => {
     if (!isOpen) return undefined
     const onKeyDown = (event) => {
@@ -27,11 +27,7 @@ const PreviewModal = ({ isOpen, onClose, title, content, type = 'post', data }) 
   const body = data?.body ?? content
   const cover = data?.coverImage?.src
   const tags = data?.tags || []
-  const externalUrl = data?.id
-    ? type === 'post'
-      ? getPostPreviewUrl(data.id)
-      : getNotePreviewUrl(data.id)
-    : ''
+  const externalUrl = data?.id ? getPostPreviewUrl(data.id) : ''
 
   return (
     <div className="fixed inset-0 z-[65] overflow-y-auto">
@@ -41,9 +37,7 @@ const PreviewModal = ({ isOpen, onClose, title, content, type = 'post', data }) 
         <div className="card overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
             <div className="flex items-center gap-2 text-sm">
-              <span className="badge bg-slate-100 text-slate-600">
-                {type === 'post' ? '文章预览' : '笔记预览'}
-              </span>
+              <span className="badge bg-slate-100 text-slate-600">文章预览</span>
               {data?.draft && <span className="badge bg-amber-50 text-amber-700">草稿</span>}
             </div>
             <div className="flex items-center gap-1">

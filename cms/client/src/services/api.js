@@ -25,11 +25,6 @@ export const postsAPI = {
   rename: (id, data) => api.put(`/posts/${encodeId(id)}/rename`, data)
 }
 
-export const notesAPI = {
-  ...resource('/notes'),
-  rename: (id, data) => api.put(`/notes/${encodeId(id)}/rename`, data)
-}
-
 export const tagsAPI = resource('/tags')
 
 export const assetsAPI = {

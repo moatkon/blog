@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { FileText, X } from 'lucide-react'
 
-const RenameModal = ({ isOpen, onClose, onRename, currentPath, title, type = 'post' }) => {
+const RenameModal = ({ isOpen, onClose, onRename, currentPath, title }) => {
   const [newPath, setNewPath] = useState(currentPath || '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -50,9 +50,7 @@ const RenameModal = ({ isOpen, onClose, onRename, currentPath, title, type = 'po
       <form onSubmit={handleSubmit} className="card relative w-full max-w-md animate-fadeIn p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">
-              重命名{type === 'post' ? '文章' : '笔记'}
-            </h3>
+            <h3 className="text-base font-semibold text-slate-900">重命名文章</h3>
             <p className="mt-1 text-xs text-slate-400">修改文件路径会影响文章 URL</p>
           </div>
           <button type="button" className="btn-icon -mr-2 -mt-2" onClick={onClose}>
@@ -76,13 +74,11 @@ const RenameModal = ({ isOpen, onClose, onRename, currentPath, title, type = 'po
           value={newPath}
           onChange={(event) => setNewPath(event.target.value)}
           className="input mt-1.5 font-mono text-xs"
-          placeholder={type === 'post' ? '2026/11/03/index.md' : '2026/11/03/index.md'}
+          placeholder="2026/11/03/index.md"
           autoFocus
         />
         <p className="mt-1.5 text-[11px] text-slate-400">
-          {type === 'post'
-            ? '例如 2024/01/01/index.md 或 2024/01/01/1.md'
-            : '例如 2024/01/01/index.md'}
+          例如 2024/01/01/index.md 或 2024/01/01/1.md
         </p>
 
         {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>}

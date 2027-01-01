@@ -10,7 +10,6 @@ export const BLOG_ROOT = path.resolve(__dirname, '../../');
 // 内容目录路径
 export const CONTENT_PATHS = {
   posts: path.join(BLOG_ROOT, 'src/content/post'),
-  notes: path.join(BLOG_ROOT, 'src/content/note'),
   tags: path.join(BLOG_ROOT, 'src/content/tag'),
   assets: path.join(BLOG_ROOT, 'public')
 };
@@ -92,11 +91,6 @@ export function getDefaultFrontmatter(type) {
       draft: true,
       tags: [],
       pinned: false
-    },
-    note: {
-      title: '',
-      description: '',
-      publishDate: getBeijingTime('iso') // Note使用ISO格式
     },
     tag: {
       title: '',

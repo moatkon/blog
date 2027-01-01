@@ -6,7 +6,6 @@ import {
   Image as ImageIcon,
   LayoutDashboard,
   Menu,
-  StickyNote,
   Tags,
   X,
 } from 'lucide-react'
@@ -15,7 +14,6 @@ import { BLOG_DEV_URL } from '../utils/url'
 const navigation = [
   { name: '概览', href: '/', icon: LayoutDashboard, end: true },
   { name: '文章', href: '/posts', icon: FileText },
-  { name: '笔记', href: '/notes', icon: StickyNote },
   { name: '标签', href: '/tags', icon: Tags },
   { name: '资源', href: '/assets', icon: ImageIcon },
 ]

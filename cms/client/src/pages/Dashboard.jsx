@@ -6,27 +6,24 @@ import {
   Image as ImageIcon,
   PenLine,
   Plus,
-  StickyNote,
   Tag,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { assetsAPI, notesAPI, postsAPI, tagsAPI } from '../services/api'
+import { assetsAPI, postsAPI, tagsAPI } from '../services/api'
 import { formatDate } from '../utils/date'
 
 const Dashboard = () => {
   const [posts, setPosts] = useState([])
-  const [notes, setNotes] = useState([])
   const [tags, setTags] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
 
-    Promise.all([postsAPI.getAll(), notesAPI.getAll(), tagsAPI.getAll()])
-      .then(([postsResponse, notesResponse, tagsResponse]) => {
+    Promise.all([postsAPI.getAll(), tagsAPI.getAll()])
+      .then(([postsResponse, tagsResponse]) => {
         if (cancelled) return
         setPosts(postsResponse.data)
-        setNotes(notesResponse.data)
         setTags(tagsResponse.data)
       })
       .catch((error) => {
@@ -48,10 +45,9 @@ const Dashboard = () => {
       posts: posts.length,
       published: posts.length - drafts.length,
       drafts,
-      notes: notes.length,
       tags: tags.length,
     }
-  }, [posts, notes, tags])
+  }, [posts, tags])
 
   const recentPosts = useMemo(
     () =>
@@ -75,8 +71,8 @@ const Dashboard = () => {
     return (
       <div>
         <div className="skeleton mb-6 h-16 w-2/3 max-w-md" />
-        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, index) => (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, index) => (
             <div key={index} className="skeleton h-28 rounded-xl" />
           ))}
         </div>
@@ -102,13 +98,6 @@ const Dashboard = () => {
       hint: '继续未完成的内容',
       href: '/posts?filter=draft',
       icon: PenLine,
-    },
-    {
-      label: '笔记',
-      value: stats.notes,
-      hint: '随手记录',
-      href: '/notes',
-      icon: StickyNote,
     },
     {
       label: '标签',
@@ -142,7 +131,7 @@ const Dashboard = () => {
         </Link>
       </div>
 
-      <div className="mb-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {statCards.map((card) => {
           const Icon = card.icon
           return (
@@ -234,10 +223,6 @@ const Dashboard = () => {
               <Link to="/posts/new" className="btn btn-secondary btn-sm justify-start">
                 <FileText className="h-3.5 w-3.5 text-brand-600" />
                 写文章
-              </Link>
-              <Link to="/notes/new" className="btn btn-secondary btn-sm justify-start">
-                <StickyNote className="h-3.5 w-3.5 text-brand-600" />
-                记笔记
               </Link>
               <Link to="/tags/new" className="btn btn-secondary btn-sm justify-start">
                 <Tag className="h-3.5 w-3.5 text-brand-600" />

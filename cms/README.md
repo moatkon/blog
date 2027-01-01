@@ -18,9 +18,8 @@
 - 本地草稿自动保存：新文章不会在输入时立刻生成文件，只有点击保存/发布才写入 `src/content`
 - 文件路径重命名、复制路径、在本地博客中打开
 
-### 笔记 / 标签 / 资源
+### 标签 / 资源
 
-- Notes 已恢复，支持同样的 Markdown 编辑器与发布日期
 - 标签页显示每个标签被多少篇文章使用，可直接筛选相关文章
 - 资源页提供图片缩略图、图片预览、复制 Markdown、上传、重命名、删除、文件夹管理
 - 文章内图片通过 CMS 的 `/media` 直接读取 `public`，预览不再依赖 Astro dev server
@@ -77,12 +76,12 @@ cms/
 ├── server/                 # Express API
 │   ├── index.js            # 服务入口、/media 静态资源
 │   ├── config.js           # 路径、时区、frontmatter 模板
-│   ├── routes/             # posts / notes / tags / assets
+│   ├── routes/             # posts / tags / assets
 │   └── utils/              # 文件与图片处理
 ├── client/                 # React 前端
 │   └── src/
 │       ├── components/     # 编辑器、预览、弹窗等
-│       ├── pages/          # 仪表板、文章、笔记、标签、资源
+│       ├── pages/          # 仪表板、文章、标签、资源
 │       ├── hooks/          # 自动保存
 │       └── utils/          # 日期、URL 工具
 └── package.json
@@ -93,7 +92,6 @@ cms/
 | 内容 | 路径 |
 | --- | --- |
 | 文章 | `src/content/post/YYYY/MM/DD/index.md`（同日多篇为 `1.md`、`2.md`） |
-| 笔记 | `src/content/note/YYYY/MM/DD/index.md` |
 | 标签 | `src/content/tag/标签名.md` |
 | 图片 / 文件 | `public/任意目录` |
 
@@ -113,16 +111,6 @@ updatedDate: "2026-11-03 23:10:00"  # 编辑时自动维护
 coverImage:
   src: 202511/cover.jpg               # 相对 public 的路径
   alt: "封面描述"
----
-```
-
-### 笔记
-
-```yaml
----
-title: "笔记标题"
-description: ""
-publishDate: "2026-11-03T23:00:00+08:00"
 ---
 ```
 
@@ -157,8 +145,6 @@ description: "标签描述"
 - `GET /api/blog-status` 博客开发服务器状态
 - `GET/POST/PUT/DELETE /api/posts` 文章
 - `PUT /api/posts/:id/rename` 重命名文章路径
-- `GET/POST/PUT/DELETE /api/notes` 笔记
-- `PUT /api/notes/:id/rename` 重命名笔记路径
 - `GET/POST/PUT/DELETE /api/tags` 标签
 - `GET /api/assets` 资源树
 - `GET /api/assets/folder/*` 目录内容
