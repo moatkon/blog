@@ -43,11 +43,11 @@ const { prevPost, nextPost } = getAdjacentPosts(post, allPosts);
 >
 	<ReadingProgress />
 	<ReadingTools />
-	<article class="break-words" data-pagefind-body>
+	<article class="break-words">
 		<header id="blog-hero">
 			<Masthead content={post} readingTime={readingTime} />
 		</header>
-		<aside data-pagefind-ignore><TOC headings={headings} /></aside>
+		<aside><TOC headings={headings} /></aside>
 		<div class="prose reader">
 			<slot />
 			<WebMentions />

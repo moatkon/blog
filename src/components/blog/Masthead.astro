@@ -47,7 +47,7 @@ const {
 		</>
 	)
 }
-<h1 data-pagefind-meta="title">
+<h1>
 	{data.draft && <span class="text-red-500">[草稿] </span>}{data.title}
 </h1>
 <div class="meta">
@@ -62,7 +62,7 @@ const {
 	}
 	{
 		data.tags.map((tag) => (
-			<a class="text-accent" data-pagefind-filter={`tag:${tag}`} href={`/tags/${tag}/`}>
+			<a class="text-accent" href={`/tags/${tag}/`}>
 				# {tag}
 			</a>
 		))

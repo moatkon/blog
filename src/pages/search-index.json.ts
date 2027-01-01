@@ -1,13 +1,7 @@
 import { render } from "astro:content";
 import { getAllPosts } from "@/data/post";
+import type { SearchEntry } from "@/types";
 import { collectionDateSort } from "@/utils/date";
-
-export interface SearchEntry {
-	title: string;
-	url: string;
-	tags: string[];
-	sections: { text: string; anchor: string }[];
-}
 
 // Index rendered Markdown text only. Raw HTML, frontmatter and unpublished posts stay out.
 export async function GET() {

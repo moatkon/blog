@@ -106,9 +106,7 @@
 			this.progressContainer = document.getElementById(
 				"reading-progress-container",
 			);
-			this.article = document.querySelector(
-				"article[data-pagefind-body]",
-			);
+			this.article = document.querySelector("main article");
 
 			if (!this.progressBar || !this.progressContainer || !this.article) {
 				console.warn("Reading Progress: Required elements not found");

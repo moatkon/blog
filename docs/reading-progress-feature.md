@@ -102,7 +102,7 @@ src/layouts/BlogPost.astro           # 集成到博客布局
 
 ### 进度条不显示
 1. 检查文章是否有足够的内容
-2. 确认 `data-pagefind-body` 属性存在
+2. 确认文章页 `main article` 元素存在
 3. 检查浏览器控制台是否有错误
 
 ### 进度不准确
